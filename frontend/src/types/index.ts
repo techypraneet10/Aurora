@@ -108,3 +108,67 @@ export interface ClusteringResponse {
   clusters_count: number;
   segments: ClusterSegment[];
 }
+
+export interface TableInfo {
+  table_name: string;
+  row_count: number;
+  column_count: number;
+  columns: string[];
+  primary_key?: string[] | null;
+}
+
+export interface DatasetStatusResponse {
+  status: 'ready' | 'partial' | 'uninitialized';
+  total_tables: number;
+  expected_tables: number;
+  total_records: number;
+  database_size_mb: number;
+  tables: TableInfo[];
+}
+
+export interface ColumnMetadata {
+  name: string;
+  type: string;
+  nullable: boolean;
+  is_primary_key: boolean;
+}
+
+export interface ForeignKeyRelation {
+  column: string;
+  referred_table: string;
+  referred_column: string;
+}
+
+export interface TableSchemaDetail {
+  table_name: string;
+  row_count: number;
+  column_count: number;
+  columns: ColumnMetadata[];
+  foreign_keys: ForeignKeyRelation[];
+  sample_records: Record<string, any>[];
+}
+
+export interface SchemaRelationship {
+  parent_table: string;
+  parent_column: string;
+  child_table: string;
+  child_column: string;
+  type: string;
+  description: string;
+}
+
+export interface FullSchemaResponse {
+  tables: Record<string, TableSchemaDetail>;
+  relationships: SchemaRelationship[];
+  revenue_semantics: Record<string, any>;
+}
+
+export interface TablePreviewResponse {
+  table_name: string;
+  total_rows: number;
+  limit: number;
+  offset: number;
+  columns: { name: string; type: string }[];
+  records: Record<string, any>[];
+}
+

@@ -2,8 +2,12 @@ import type {
   AgentRunResponse,
   AnalyticsOverview,
   ClusteringResponse,
+  DatasetStatusResponse,
   DatasetSummaryResponse,
+  FullSchemaResponse,
   HealthResponse,
+  TableInfo,
+  TablePreviewResponse,
 } from '../types';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1';
@@ -88,5 +92,56 @@ export const apiService = {
   async getSessions(limit = 10) {
     const res = await fetch(`${API_BASE_URL}/agents/sessions?limit=${limit}`);
     return handleResponse<any[]>(res);
+  },
+
+  /**
+   * Fetches real-time status of all 9 Olist tables in SQLite.
+   */
+  async getDatasetStatus(): Promise<DatasetStatusResponse> {
+    const res = await fetch(`${API_BASE_URL}/dataset/status`);
+    return handleResponse<DatasetStatusResponse>(res);
+  },
+
+  /**
+   * Lists all discovered database tables with row and column counts.
+   */
+  async getDatasetTables(): Promise<TableInfo[]> {
+    const res = await fetch(`${API_BASE_URL}/dataset/tables`);
+    return handleResponse<TableInfo[]>(res);
+  },
+
+  /**
+   * Fetches full database schema, entity relationships, and revenue semantics.
+   */
+  async getDatasetSchema(): Promise<FullSchemaResponse> {
+    const res = await fetch(`${API_BASE_URL}/dataset/schema`);
+    return handleResponse<FullSchemaResponse>(res);
+  },
+
+  /**
+   * Previews records from any of the 9 Olist tables.
+   */
+  async getTablePreview(
+    tableName: string,
+    limit = 50,
+    offset = 0,
+    search?: string
+  ): Promise<TablePreviewResponse> {
+    let url = `${API_BASE_URL}/dataset/preview/${encodeURIComponent(tableName)}?limit=${limit}&offset=${offset}`;
+    if (search) {
+      url += `&search=${encodeURIComponent(search)}`;
+    }
+    const res = await fetch(url);
+    return handleResponse<TablePreviewResponse>(res);
+  },
+
+  /**
+   * Re-triggers or executes ingestion of all 9 Olist CSV files into SQLite.
+   */
+  async triggerIngestion(force = false) {
+    const res = await fetch(`${API_BASE_URL}/dataset/ingest?force=${force}`, {
+      method: 'POST',
+    });
+    return handleResponse<any>(res);
   },
 };

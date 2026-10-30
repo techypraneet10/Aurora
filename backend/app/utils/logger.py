@@ -9,7 +9,8 @@ def setup_logger(name: str = "aurora", level: int = logging.INFO) -> logging.Log
     logger = logging.getLogger(name)
     if not logger.handlers:
         logger.setLevel(level)
-        handler = logging.StreamHandler(sys.stdout)
+        import io
+        handler = logging.StreamHandler(io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', errors='replace'))
         handler.setLevel(level)
         formatter = logging.Formatter(
             fmt="%(asctime)s | %(levelname)-7s | [%(name)s:%(filename)s:%(lineno)d] - %(message)s",

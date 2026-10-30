@@ -123,7 +123,79 @@ class DatasetService:
     def get_analytics_overview(self, filename: str = "sample_orders.csv") -> AnalyticsOverview:
         """
         Calculates high-level business intelligence KPIs and distribution charts.
+        Directly queries the real Olist SQLite database when available.
         """
+        import sqlite3
+        from app.services.olist_ingestion import get_sqlite_path
+        db_path = get_sqlite_path()
+
+        if db_path.exists():
+            try:
+                conn = sqlite3.connect(db_path)
+                c = conn.cursor()
+                tables = [r[0] for r in c.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()]
+
+                if "orders" in tables and "order_payments" in tables:
+                    total_orders = int(c.execute("SELECT count(*) FROM orders").fetchone()[0])
+                    total_revenue = float(c.execute("SELECT coalesce(sum(payment_value), 0.0) FROM order_payments").fetchone()[0])
+                    avg_order_value = total_revenue / total_orders if total_orders > 0 else 0.0
+                    
+                    avg_delivery_res = c.execute(
+                        "SELECT avg(julianday(order_delivered_customer_date) - julianday(order_purchase_timestamp)) "
+                        "FROM orders WHERE order_status = 'delivered' AND order_delivered_customer_date IS NOT NULL"
+                    ).fetchone()[0]
+                    avg_delivery_days = float(avg_delivery_res) if avg_delivery_res is not None else 0.0
+
+                    avg_rev_res = c.execute("SELECT avg(review_score) FROM order_reviews").fetchone()[0] if "order_reviews" in tables else 0.0
+                    avg_review_score = float(avg_rev_res) if avg_rev_res is not None else 0.0
+
+                    # Top categories from order_items + products + translation
+                    top_categories = []
+                    if "order_items" in tables and "products" in tables:
+                        cat_query = """
+                            SELECT coalesce(t.product_category_name_english, p.product_category_name, 'other') AS cat,
+                                   count(oi.order_id) AS orders_cnt,
+                                   sum(oi.price) AS revenue
+                            FROM order_items oi
+                            JOIN products p ON oi.product_id = p.product_id
+                            LEFT JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name
+                            GROUP BY cat
+                            ORDER BY revenue DESC
+                            LIMIT 5
+                        """
+                        for row in c.execute(cat_query).fetchall():
+                            top_categories.append({
+                                "category": str(row[0]),
+                                "orders": int(row[1]),
+                                "revenue": round(float(row[2]), 2),
+                            })
+
+                    # State distribution from customers
+                    state_distribution = []
+                    if "customers" in tables:
+                        for row in c.execute("SELECT customer_state, count(*) FROM customers GROUP BY customer_state ORDER BY count(*) DESC LIMIT 6").fetchall():
+                            state_distribution.append({"state": str(row[0]), "count": int(row[1])})
+
+                    # Payment distribution from order_payments
+                    payment_distribution = []
+                    for row in c.execute("SELECT payment_type, count(*) FROM order_payments GROUP BY payment_type ORDER BY count(*) DESC").fetchall():
+                        payment_distribution.append({"type": str(row[0]), "count": int(row[1])})
+
+                    conn.close()
+                    return AnalyticsOverview(
+                        total_orders=total_orders,
+                        total_revenue=round(total_revenue, 2),
+                        average_order_value=round(avg_order_value, 2),
+                        average_delivery_days=round(avg_delivery_days, 1),
+                        average_review_score=round(avg_review_score, 2),
+                        top_categories=top_categories,
+                        state_distribution=state_distribution,
+                        payment_distribution=payment_distribution,
+                    )
+            except Exception as e:
+                logger.warning(f"Falling back to CSV calculation: {e}")
+
+        # Fallback to local CSV file
         df = self.load_dataset(filename)
 
         total_orders = len(df)

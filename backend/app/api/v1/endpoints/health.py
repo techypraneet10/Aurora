@@ -48,15 +48,17 @@ async def check_health(db: AsyncSession = Depends(get_db)) -> HealthResponse:
         )
 
     # 3. Test Olist Dataset Availability
-    sample_path = dataset_service.get_dataset_path("sample_orders.csv")
-    dataset_available = sample_path.exists()
-    record_count = 0
-    if dataset_available:
-        try:
-            df = dataset_service.load_dataset("sample_orders.csv")
-            record_count = len(df)
-        except Exception:
-            record_count = 0
+    from app.services.olist_ingestion import olist_ingestion_service
+    ingest_summary = olist_ingestion_service.get_ingestion_summary()
+    dataset_available = ingest_summary.get("total_tables", 0) > 0 or dataset_service.get_dataset_path("olist_orders_dataset.csv").exists()
+    record_count = ingest_summary.get("total_records", 0)
+    if record_count == 0:
+        sample_path = dataset_service.get_dataset_path("sample_orders.csv")
+        if sample_path.exists():
+            try:
+                record_count = len(dataset_service.load_dataset("sample_orders.csv"))
+            except Exception:
+                record_count = 0
 
     # Determine overall status
     is_healthy = db_connected and dataset_available

@@ -8,6 +8,20 @@ from app.schemas.analytics import (
 )
 from app.schemas.agent import AgentRunRequest, AgentRunResponse, TraceStep
 
+from app.schemas.dataset import (
+    ColumnMetadata,
+    DatasetStatusResponse,
+    ForeignKeyRelation,
+    FullSchemaResponse,
+    IngestionSummaryResponse,
+    RevenueSemanticsDetail,
+    SchemaRelationship,
+    TableInfo,
+    TableIngestionReport,
+    TablePreviewResponse,
+    TableSchemaDetail,
+)
+
 __all__ = [
     "HealthResponse",
     "DatabaseStatus",
@@ -21,4 +35,14 @@ __all__ = [
     "AgentRunRequest",
     "AgentRunResponse",
     "TraceStep",
+    "TableInfo",
+    "DatasetStatusResponse",
+    "ColumnMetadata",
+    "ForeignKeyRelation",
+    "TableSchemaDetail",
+    "SchemaRelationship",
+    "FullSchemaResponse",
+    "TablePreviewResponse",
+    "TableIngestionReport",
+    "IngestionSummaryResponse",
 ]
