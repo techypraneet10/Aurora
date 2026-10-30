@@ -1,0 +1,98 @@
+import platform
+import sys
+from datetime import datetime
+from fastapi import APIRouter, Depends
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncSession
+from app.config import get_settings
+from app.database.session import get_db
+from app.schemas.health import (
+    DatabaseStatus,
+    DatasetStatus,
+    GeminiConfigStatus,
+    HealthResponse,
+)
+from app.services.dataset_service import dataset_service
+
+router = APIRouter()
+settings = get_settings()
+
+
+@router.get("/health", response_model=HealthResponse, summary="AURORA System Health Diagnostic")
+async def check_health(db: AsyncSession = Depends(get_db)) -> HealthResponse:
+    """
+    Comprehensive system health diagnostic endpoint checking:
+    1. Async SQLite Database connectivity
+    2. Backend Gemini API configuration status
+    3. Olist dataset storage and accessibility
+    4. System runtime environment diagnostics
+    """
+    # 1. Test Database
+    db_connected = False
+    db_error = None
+    try:
+        result = await db.execute(text("SELECT 1"))
+        db_connected = result.scalar() == 1
+    except Exception as e:
+        db_error = str(e)
+
+    # 2. Test Gemini API Key Configuration
+    is_gemini_configured = settings.is_gemini_configured
+    if is_gemini_configured:
+        gemini_msg = f"Configured for model '{settings.GEMINI_MODEL}'. Real LLM agent reasoning active."
+    else:
+        gemini_msg = (
+            "GEMINI_API_KEY is not configured in backend/.env. "
+            "Deterministic empirical statistics and Scikit-Learn active; "
+            "provide a key at https://aistudio.google.com/ to unlock live generative LLM synthesis."
+        )
+
+    # 3. Test Olist Dataset Availability
+    sample_path = dataset_service.get_dataset_path("sample_orders.csv")
+    dataset_available = sample_path.exists()
+    record_count = 0
+    if dataset_available:
+        try:
+            df = dataset_service.load_dataset("sample_orders.csv")
+            record_count = len(df)
+        except Exception:
+            record_count = 0
+
+    # Determine overall status
+    is_healthy = db_connected and dataset_available
+    overall_status = "healthy" if is_healthy else "degraded"
+
+    return HealthResponse(
+        status=overall_status,
+        project=settings.PROJECT_NAME,
+        version=settings.VERSION,
+        timestamp=datetime.utcnow(),
+        environment=settings.ENVIRONMENT,
+        database=DatabaseStatus(
+            connected=db_connected,
+            dialect=str(db.bind.dialect.name) if db.bind else "sqlite",
+            error=db_error,
+        ),
+        gemini=GeminiConfigStatus(
+            configured=is_gemini_configured,
+            model=settings.GEMINI_MODEL,
+            status_message=gemini_msg,
+        ),
+        dataset=DatasetStatus(
+            available=dataset_available,
+            data_dir=str(settings.DATA_DIR),
+            sample_orders_found=dataset_available,
+            record_count=record_count,
+        ),
+        system={
+            "python_version": sys.version.split(" ")[0],
+            "os_platform": f"{platform.system()} {platform.release()}",
+            "debug_mode": settings.DEBUG,
+        },
+    )
+
+
+@router.get("/health/ping", summary="Quick Liveness Probe")
+async def ping() -> dict:
+    """Fast probe endpoint for container health checks and load balancers."""
+    return {"status": "ok", "app": settings.PROJECT_NAME, "version": settings.VERSION}

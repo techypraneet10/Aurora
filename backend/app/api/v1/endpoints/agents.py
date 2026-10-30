@@ -1,0 +1,146 @@
+import json
+import time
+import uuid
+from typing import Any, Dict, List
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+from app.database.session import get_db
+from app.graph.workflow import aurora_workflow
+from app.models.audit import AgentExecutionTrace, AnalysisSession
+from app.schemas.agent import AgentRunRequest, AgentRunResponse, TraceStep
+from app.utils.logger import logger
+
+router = APIRouter()
+
+
+@router.post("/run", response_model=AgentRunResponse, summary="Execute Autonomous Research Workflow")
+async def run_agent_workflow(
+    request: AgentRunRequest,
+    db: AsyncSession = Depends(get_db),
+) -> AgentRunResponse:
+    """
+    Executes the multi-agent LangGraph business intelligence workflow:
+    Planner -> Analyst -> Reporter
+    Saves session audit logs and step traces to the SQLite database.
+    """
+    session_id = str(uuid.uuid4())
+    start_time = time.time()
+
+    logger.info(f"Initiating AURORA agent workflow for query: '{request.query}' [session: {session_id}]")
+
+    # Record pending session in DB
+    session_record = AnalysisSession(
+        id=session_id,
+        query=request.query,
+        dataset_name=request.dataset_name,
+        status="in_progress",
+    )
+    db.add(session_record)
+    await db.flush()
+
+    # Initial state
+    initial_state = {
+        "query": request.query,
+        "session_id": session_id,
+        "dataset_name": request.dataset_name,
+        "plan": [],
+        "current_step": 0,
+        "dataset_context": {},
+        "statistical_findings": [],
+        "observations": [],
+        "report_markdown": None,
+        "traces": [],
+        "error": None,
+        "gemini_used": False,
+    }
+
+    try:
+        final_state = await aurora_workflow.ainvoke(initial_state)
+        duration_ms = round((time.time() - start_time) * 1000, 2)
+
+        plan = final_state.get("plan", [])
+        findings = final_state.get("statistical_findings", [])
+        report_md = final_state.get("report_markdown", "")
+        traces = final_state.get("traces", [])
+        gemini_used = final_state.get("gemini_used", False)
+        error = final_state.get("error")
+
+        # Persist traces to database
+        for trace_data in traces:
+            trace_obj = AgentExecutionTrace(
+                session_id=session_id,
+                step_number=trace_data.get("step_number", 0),
+                agent_role=trace_data.get("agent_role", "unknown"),
+                thought_process=trace_data.get("thought_process"),
+                action_taken=trace_data.get("action_taken"),
+                observation_data=trace_data.get("observation_data"),
+                execution_time_ms=trace_data.get("execution_time_ms"),
+            )
+            db.add(trace_obj)
+
+        session_record.status = "completed" if not error else "failed"
+        session_record.plan_json = json.dumps(plan)
+        session_record.findings_json = json.dumps(findings)
+        session_record.report_markdown = report_md
+        session_record.error_message = error
+        session_record.total_execution_time_ms = duration_ms
+        await db.commit()
+
+        # Format output traces
+        formatted_traces = [
+            TraceStep(
+                step_number=t.get("step_number", 0),
+                agent_role=t.get("agent_role", ""),
+                thought_process=t.get("thought_process"),
+                action_taken=t.get("action_taken"),
+                observation_data=t.get("observation_data"),
+                execution_time_ms=t.get("execution_time_ms"),
+            )
+            for t in traces
+        ]
+
+        return AgentRunResponse(
+            session_id=session_id,
+            status=session_record.status,
+            query=request.query,
+            dataset_name=request.dataset_name,
+            plan=plan,
+            findings=findings,
+            report_markdown=report_md,
+            traces=formatted_traces,
+            total_execution_time_ms=duration_ms,
+            gemini_used=gemini_used,
+            error=error,
+        )
+
+    except Exception as e:
+        logger.error(f"Error during agent workflow execution: {e}", exc_info=True)
+        session_record.status = "failed"
+        session_record.error_message = str(e)
+        session_record.total_execution_time_ms = round((time.time() - start_time) * 1000, 2)
+        await db.commit()
+        raise HTTPException(status_code=500, detail=f"Agent execution failed: {e}")
+
+
+@router.get("/sessions", summary="List Historical Research Sessions")
+async def list_sessions(
+    limit: int = 20,
+    db: AsyncSession = Depends(get_db),
+) -> List[Dict[str, Any]]:
+    """Retrieves recent autonomous research sessions."""
+    result = await db.execute(
+        select(AnalysisSession).order_by(AnalysisSession.created_at.desc()).limit(limit)
+    )
+    sessions = result.scalars().all()
+    return [
+        {
+            "id": s.id,
+            "query": s.query,
+            "dataset_name": s.dataset_name,
+            "status": s.status,
+            "total_execution_time_ms": s.total_execution_time_ms,
+            "created_at": s.created_at.isoformat() if s.created_at else None,
+        }
+        for s in sessions
+    ]
