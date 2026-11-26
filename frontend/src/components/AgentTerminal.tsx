@@ -37,9 +37,9 @@ export const AgentTerminal: React.FC<AgentTerminalProps> = ({
                 }`}
               >
                 {isDone ? (
-                  <CheckCircle2 size={20} color="#000" />
+                  <CheckCircle2 size={18} color="#0d9488" />
                 ) : isCurrent ? (
-                  <Bot size={20} color="#000" className="pulsing" />
+                  <Bot size={18} color="#2563eb" className="pulsing" />
                 ) : (
                   s.num
                 )}
@@ -70,12 +70,12 @@ export const AgentTerminal: React.FC<AgentTerminalProps> = ({
             alignItems: 'center',
             marginBottom: '16px',
             paddingBottom: '10px',
-            borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+            borderBottom: '1px solid #e2e8f0',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-accent)' }}>
-            <Terminal size={16} />
-            <span style={{ fontWeight: 600 }}>LangGraph Execution Audit Log</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#1e293b' }}>
+            <Terminal size={16} color="var(--aurora-cyan)" />
+            <span style={{ fontWeight: 600, fontSize: '0.9rem' }}>LangGraph Execution Audit Log</span>
           </div>
           {totalTimeMs !== undefined && (
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', color: 'var(--text-muted)' }}>

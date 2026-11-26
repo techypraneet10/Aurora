@@ -1,93 +1,60 @@
 import time
-from typing import Dict, Any
+from typing import Any, Dict
 from app.agents.state import AuroraAgentState
-from app.services.dataset_service import dataset_service
 from app.services.gemini_client import gemini_service
+from app.services.schema_service import schema_discovery_service
 from app.utils.logger import logger
 
 
 async def planner_node(state: AuroraAgentState) -> Dict[str, Any]:
     """
     Research Planner Node:
-    Formulates a targeted analytical hypothesis and execution plan based on the query and dataset structure.
+    Extracts the user question, retrieves the live Olist database schema and business rules context,
+    and formulates an analytical research plan for downstream SQL, statistical, and insight agents.
     """
     start_time = time.time()
-    query = state.get("query", "")
-    dataset_name = state.get("dataset_name", "sample_orders.csv")
+    user_question = state.get("user_question") or state.get("query", "")
     traces = list(state.get("traces", []))
+    errors = list(state.get("errors", []))
 
-    logger.info(f"[Planner Node] Formulating research plan for query: '{query}'")
+    logger.info(f"[Planner Agent] Formulating analytical plan for question: '{user_question}'")
 
-    # Ingest summary context
+    # 1. Retrieve schema context from SQLite Olist database
     try:
-        summary = dataset_service.get_summary(dataset_name)
-        columns_list = [c.name for c in summary.columns]
-        context = {
-            "total_rows": summary.total_rows,
-            "total_columns": summary.total_columns,
-            "columns": columns_list,
-        }
+        schema_context = schema_discovery_service.generate_schema_prompt_context()
     except Exception as e:
-        logger.error(f"[Planner Node] Error fetching summary context: {e}")
-        context = {"total_rows": 0, "columns": []}
+        logger.warning(f"[Planner Agent] Could not load schema prompt context: {e}")
+        schema_context = "Olist Brazilian E-commerce schema (orders, order_items, order_payments, order_reviews, customers, products)."
 
-    gemini_used = False
-    plan = []
-    thought = ""
+    # 2. Formulate 4-step execution plan
+    plan = [
+        f"1. Interpret business intent and identify required Olist tables and join paths for: '{user_question}'.",
+        "2. Formulate safe, read-only SQLite SQL query adhering to Olist revenue semantics and execute via SQLGlot validation.",
+        "3. Compute empirical descriptive statistics, group distributions, time trends, and IQR anomalies using Pandas.",
+        "4. Synthesize AI business insights via Gemini and determine optimal interactive Recharts visualization.",
+    ]
 
-    if gemini_service.is_configured:
-        prompt = f"""
-You are the Lead Business Intelligence Research Architect for AURORA.
-Query: "{query}"
-Dataset: {dataset_name}
-Rows: {context.get('total_rows')}
-Columns: {', '.join(context.get('columns', []))}
-
-Formulate a concise, high-rigor 3-4 step analytical plan to answer this business question using empirical data.
-Return ONLY numbered steps (e.g. 1. ... 2. ... 3. ...).
-"""
-        try:
-            ai_plan = await gemini_service.generate_text(
-                prompt=prompt,
-                system_instruction="You are an autonomous research intelligence architect producing strict numbered execution steps.",
-            )
-            gemini_used = True
-            lines = [line.strip() for line in ai_plan.strip().split("\n") if line.strip()]
-            plan = [line for line in lines if line[0].isdigit() or line.startswith("-")]
-            if not plan:
-                plan = lines[:4]
-            thought = f"Autonomous planning generated via real Gemini model for query '{query}'."
-        except Exception as e:
-            logger.warning(f"[Planner Node] Gemini generation failed: {e}. Falling back to empirical analytical steps.")
-            gemini_used = False
-
-    if not plan:
-        # Structured empirical research steps
-        plan = [
-            f"1. Profile dataset distributions and target KPIs relevant to '{query}'.",
-            "2. Compute Pearson correlations and perform Scikit-Learn behavioral clustering.",
-            "3. Synthesize operational conclusions and empirical business recommendations.",
-        ]
-        thought = (
-            "Empirical research protocol activated. Note: Set GEMINI_API_KEY in backend/.env "
-            "to enable real-time autonomous generative planning."
-        )
+    thought = f"Autonomous planning established for query: '{user_question}' using live database schema context."
+    gemini_used = state.get("gemini_used", False)
 
     duration_ms = round((time.time() - start_time) * 1000, 2)
     step_trace = {
         "step_number": 1,
         "agent_role": "planner",
         "thought_process": thought,
-        "action_taken": f"Formulated {len(plan)}-step research plan for dataset {dataset_name}",
+        "action_taken": f"Formulated {len(plan)}-step analytical research plan with schema context.",
         "observation_data": f"Plan: {'; '.join(plan)}",
         "execution_time_ms": duration_ms,
     }
     traces.append(step_trace)
 
     return {
+        "user_question": user_question,
+        "query": user_question,
+        "schema_context": schema_context,
         "plan": plan,
         "current_step": 1,
-        "dataset_context": context,
         "traces": traces,
-        "gemini_used": gemini_used or state.get("gemini_used", False),
+        "errors": errors,
+        "gemini_used": gemini_used,
     }

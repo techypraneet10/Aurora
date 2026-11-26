@@ -8,9 +8,13 @@ import type {
   HealthResponse,
   TableInfo,
   TablePreviewResponse,
+  SQLAskResponse,
+  SuggestedQuestion,
+  SQLValidateResponse,
+  InsightResponse,
 } from '../types';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api/v1';
 
 async function handleResponse<T>(res: Response): Promise<T> {
   if (!res.ok) {
@@ -73,15 +77,16 @@ export const apiService = {
   },
 
   /**
-   * Triggers the multi-agent LangGraph autonomous research workflow.
+   * Triggers the multi-agent LangGraph autonomous workflow (/api/v1/agents/run).
+   * Executes the full pipeline: Planner -> SQL Agent -> Analyst -> Insight Generator -> Visualization -> Reporter.
    */
-  async runAgentWorkflow(query: string, dataset = 'sample_orders.csv'): Promise<AgentRunResponse> {
+  async runAgentWorkflow(query: string, dataset = 'sample_orders.csv', maxRows = 500): Promise<AgentRunResponse> {
     const res = await fetch(`${API_BASE_URL}/agents/run`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ query, dataset_name: dataset }),
+      body: JSON.stringify({ query, dataset_name: dataset, max_rows: maxRows }),
     });
     return handleResponse<AgentRunResponse>(res);
   },
@@ -89,9 +94,17 @@ export const apiService = {
   /**
    * Fetches historical research sessions.
    */
-  async getSessions(limit = 10) {
+  async getSessions(limit = 20) {
     const res = await fetch(`${API_BASE_URL}/agents/sessions?limit=${limit}`);
     return handleResponse<any[]>(res);
+  },
+
+  /**
+   * Fetches full historical research session details.
+   */
+  async getSession(sessionId: string) {
+    const res = await fetch(`${API_BASE_URL}/agents/sessions/${encodeURIComponent(sessionId)}`);
+    return handleResponse<any>(res);
   },
 
   /**
@@ -143,5 +156,121 @@ export const apiService = {
       method: 'POST',
     });
     return handleResponse<any>(res);
+  },
+
+  /**
+   * Translates natural language question to verified SQLite SQL, validates via SQLGlot,
+   * executes on read-only SQLite database, and returns results.
+   */
+  async askSql(question: string, maxRows = 500): Promise<SQLAskResponse> {
+    const res = await fetch(`${API_BASE_URL}/sql/ask`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ question, max_rows: maxRows }),
+    });
+    return handleResponse<SQLAskResponse>(res);
+  },
+
+  /**
+   * Fetches curated domain business questions for Olist analytics.
+   */
+  async getSuggestedQuestions(): Promise<SuggestedQuestion[]> {
+    const res = await fetch(`${API_BASE_URL}/sql/suggested-questions`);
+    return handleResponse<SuggestedQuestion[]>(res);
+  },
+
+  /**
+   * Validates an SQL query against SQLGlot security policies.
+   */
+  async validateSql(sql: string): Promise<SQLValidateResponse> {
+    const res = await fetch(`${API_BASE_URL}/sql/validate`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ sql }),
+    });
+    return handleResponse<SQLValidateResponse>(res);
+  },
+
+  /**
+   * Executes query, calculates statistical summary with Pandas, and generates AI business insights via Gemini.
+   */
+  async getInsights(question: string, maxRows = 500): Promise<InsightResponse> {
+    const res = await fetch(`${API_BASE_URL}/analysis/insights`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ question, max_rows: maxRows }),
+    });
+    return handleResponse<InsightResponse>(res);
+  },
+
+  /**
+   * Downloads query results as a CSV file.
+   */
+  async downloadCsv(data: Partial<InsightResponse>, filename = 'aurora_query_results.csv'): Promise<void> {
+    const res = await fetch(`${API_BASE_URL}/analysis/export/csv`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        question: data.question || '',
+        generated_sql: data.generated_sql || '',
+        direct_answer: data.direct_answer || '',
+        key_insights: data.key_insights || [],
+        business_implications: data.business_implications || [],
+        records: data.records || [],
+        columns: data.columns || [],
+      }),
+    });
+    if (!res.ok) throw new Error('Failed to generate CSV download.');
+    const blob = await res.blob();
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    window.URL.revokeObjectURL(url);
+    document.body.removeChild(a);
+  },
+
+  /**
+   * Downloads publication-ready executive PDF report.
+   */
+  async downloadPdfReport(data: Partial<InsightResponse>, filename = 'aurora_business_report.pdf'): Promise<void> {
+    const res = await fetch(`${API_BASE_URL}/analysis/export/pdf`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        question: data.question || '',
+        generated_sql: data.generated_sql || '',
+        direct_answer: data.direct_answer || '',
+        key_insights: data.key_insights || [],
+        business_implications: data.business_implications || [],
+        trends_and_patterns: data.trends_and_patterns || '',
+        anomalies: data.anomalies || [],
+        suggested_questions: data.suggested_questions || [],
+        records: data.records || [],
+        columns: data.columns || [],
+      }),
+    });
+    if (!res.ok) throw new Error('Failed to generate PDF report.');
+    const blob = await res.blob();
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    window.URL.revokeObjectURL(url);
+    document.body.removeChild(a);
   },
 };

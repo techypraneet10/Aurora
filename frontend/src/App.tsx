@@ -5,6 +5,7 @@ import { useAnalytics } from './hooks/useAnalytics';
 import { useHealth } from './hooks/useHealth';
 import { AgentWorkflow } from './pages/AgentWorkflow';
 import { AnalyticsPage } from './pages/AnalyticsPage';
+import { AskDataPage } from './pages/AskDataPage';
 import { Dashboard } from './pages/Dashboard';
 import { DatasetExplorer } from './pages/DatasetExplorer';
 import { SettingsPage } from './pages/SettingsPage';
@@ -20,7 +21,7 @@ export const App: React.FC = () => {
     if (query) {
       setAgentInitialQuery(query);
     }
-    setCurrentTab('agents');
+    setCurrentTab('ask-data');
   };
 
   const handleGlobalRefresh = () => {
@@ -32,6 +33,8 @@ export const App: React.FC = () => {
     switch (tab) {
       case 'dashboard':
         return 'Executive Command Center';
+      case 'ask-data':
+        return 'Ask Data — Agentic AI Analyst';
       case 'agents':
         return 'Autonomous Research Lab (LangGraph)';
       case 'analytics':
@@ -66,6 +69,10 @@ export const App: React.FC = () => {
               health={health}
               onNavigateToAgents={handleNavigateToAgents}
             />
+          )}
+
+          {currentTab === 'ask-data' && (
+            <AskDataPage health={health} initialQuestion={agentInitialQuery} />
           )}
 
           {currentTab === 'agents' && (

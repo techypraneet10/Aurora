@@ -6,9 +6,10 @@ import {
   Table,
   Cpu,
   Sliders,
+  Sparkles,
 } from 'lucide-react';
 
-export type NavTab = 'dashboard' | 'agents' | 'analytics' | 'dataset' | 'settings';
+export type NavTab = 'dashboard' | 'ask-data' | 'agents' | 'analytics' | 'dataset' | 'settings';
 
 interface SidebarProps {
   currentTab: NavTab;
@@ -18,7 +19,8 @@ interface SidebarProps {
 export const Sidebar: React.FC<SidebarProps> = ({ currentTab, onSelectTab }) => {
   const navItems = [
     { id: 'dashboard' as NavTab, label: 'Executive Command', icon: LayoutDashboard },
-    { id: 'agents' as NavTab, label: 'Autonomous Research', icon: BrainCircuit, badge: 'LangGraph' },
+    { id: 'ask-data' as NavTab, label: 'Ask Data', icon: Sparkles },
+    { id: 'agents' as NavTab, label: 'Autonomous Research', icon: BrainCircuit },
     { id: 'analytics' as NavTab, label: 'Statistical Intelligence', icon: BarChart3 },
     { id: 'dataset' as NavTab, label: 'Olist Dataset Explorer', icon: Table },
     { id: 'settings' as NavTab, label: 'System & Diagnostics', icon: Sliders },
@@ -29,11 +31,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentTab, onSelectTab }) => 
       {/* Brand Section */}
       <div className="brand-section">
         <div className="brand-logo-icon">
-          <Cpu size={22} color="#050813" />
+          <Cpu size={18} color="#FFFFFF" />
         </div>
         <div>
           <div className="brand-title gradient-text">AURORA</div>
-          <div className="brand-subtitle">Autonomous BI Engine</div>
+          <div className="brand-subtitle">AI Data Analyst</div>
         </div>
       </div>
 
@@ -48,45 +50,33 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentTab, onSelectTab }) => 
               className={`nav-item ${isActive ? 'active' : ''}`}
               onClick={() => onSelectTab(item.id)}
             >
-              <Icon size={18} color={isActive ? 'var(--aurora-cyan)' : 'inherit'} />
+              <Icon
+                size={16}
+                color={isActive ? '#2563EB' : '#64748B'}
+              />
               <span>{item.label}</span>
-              {item.badge && (
-                <span
-                  style={{
-                    marginLeft: 'auto',
-                    fontSize: '0.68rem',
-                    padding: '2px 6px',
-                    borderRadius: '4px',
-                    background: 'rgba(121, 40, 202, 0.3)',
-                    color: '#c084fc',
-                    fontWeight: 600,
-                  }}
-                >
-                  {item.badge}
-                </span>
-              )}
             </button>
           );
         })}
       </nav>
 
-      {/* Sidebar Footer */}
+      {/* Compact Minimal Footer */}
       <div className="sidebar-footer">
         <div
           style={{
-            padding: '12px',
-            borderRadius: 'var(--radius-md)',
-            background: 'rgba(255, 255, 255, 0.02)',
-            border: '1px solid var(--border-subtle)',
-            fontSize: '0.74rem',
-            color: 'var(--text-muted)',
-            lineHeight: 1.5,
+            padding: '8px 10px',
+            borderRadius: 'var(--radius-sm)',
+            background: '#F8FAFC',
+            border: '1px solid #E2E8F0',
+            fontSize: '0.72rem',
+            color: '#64748B',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
           }}
         >
-          <div style={{ fontWeight: 600, color: 'var(--text-primary)', marginBottom: 2 }}>
-            AURORA Core v0.1.0
-          </div>
-          <div>Python 3.11 • FastAPI • LangGraph</div>
+          <span>AURORA Core</span>
+          <span style={{ color: '#2563EB', fontWeight: 600 }}>v0.1.0</span>
         </div>
       </div>
     </aside>

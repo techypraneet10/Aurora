@@ -94,6 +94,25 @@ export interface AgentRunResponse {
   total_execution_time_ms: number;
   gemini_used: boolean;
   error?: string | null;
+
+  // Integrated insight & visual analysis payload from LangGraph workflow
+  question?: string;
+  generated_sql?: string;
+  direct_answer?: string;
+  key_insights?: string[];
+  business_implications?: string[];
+  trends_and_patterns?: string;
+  anomalies?: AnomalyItem[];
+  suggested_questions?: string[];
+  statistical_summary?: Record<string, any>;
+  chart_config?: ChartConfig | null;
+  records?: Record<string, any>[];
+  columns?: string[];
+  row_count?: number;
+  execution_time_ms?: number;
+  generation_time_ms?: number;
+  analysis_time_ms?: number;
+  total_time_ms?: number;
 }
 
 export interface ClusterSegment {
@@ -170,5 +189,96 @@ export interface TablePreviewResponse {
   offset: number;
   columns: { name: string; type: string }[];
   records: Record<string, any>[];
+}
+
+export interface SQLAskResponse {
+  question: string;
+  sql: string;
+  status: 'success' | 'error';
+  columns: string[];
+  records: Record<string, any>[];
+  row_count: number;
+  execution_time_ms: number;
+  generation_time_ms: number;
+  total_time_ms: number;
+  attempts: number;
+  correction_history?: Record<string, any>[];
+  error?: string | null;
+}
+
+export interface SuggestedQuestion {
+  id: string;
+  category: string;
+  question: string;
+  description: string;
+  badge?: string | null;
+}
+
+export interface SQLValidateResponse {
+  sql: string;
+  is_valid: boolean;
+  error?: string | null;
+  statement_type?: string | null;
+  referenced_tables: string[];
+}
+
+export interface AnomalyItem {
+  column?: string;
+  value?: any;
+  label?: string;
+  type?: string;
+  description: string;
+}
+
+export interface ChartSeries {
+  key: string;
+  name: string;
+  color?: string;
+}
+
+export interface ChartConfig {
+  chart_type: 'bar' | 'line' | 'area' | 'pie' | 'kpi' | 'none';
+  title: string;
+  x_axis?: string | null;
+  y_axis?: string | null;
+  labels: string[];
+  series: ChartSeries[];
+  data: Record<string, any>[];
+  available_chart_types: string[];
+  summary_kpi?: {
+    label: string;
+    value: number | string;
+  } | null;
+}
+
+export interface InsightResponse {
+  question: string;
+  generated_sql: string;
+  direct_answer: string;
+  key_insights: string[];
+  business_implications: string[];
+  trends_and_patterns: string;
+  anomalies: AnomalyItem[];
+  suggested_questions: string[];
+  statistical_summary: Record<string, any>;
+  chart_config?: ChartConfig | null;
+  records: Record<string, any>[];
+  columns: string[];
+  row_count: number;
+  execution_time_ms: number;
+  generation_time_ms: number;
+  analysis_time_ms: number;
+  total_time_ms: number;
+  status: 'success' | 'error';
+  error?: string | null;
+}
+
+export interface HistoryEntry {
+  id: string;
+  question: string;
+  timestamp: string;
+  chartType: string;
+  rowCount: number;
+  response: AgentRunResponse;
 }
 

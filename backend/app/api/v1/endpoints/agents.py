@@ -41,9 +41,11 @@ async def run_agent_workflow(
 
     # Initial state
     initial_state = {
+        "user_question": request.query,
         "query": request.query,
         "session_id": session_id,
         "dataset_name": request.dataset_name,
+        "max_rows": request.max_rows or 500,
         "plan": [],
         "current_step": 0,
         "dataset_context": {},
@@ -51,6 +53,7 @@ async def run_agent_workflow(
         "observations": [],
         "report_markdown": None,
         "traces": [],
+        "errors": [],
         "error": None,
         "gemini_used": False,
     }
@@ -65,6 +68,7 @@ async def run_agent_workflow(
         traces = final_state.get("traces", [])
         gemini_used = final_state.get("gemini_used", False)
         error = final_state.get("error")
+        final_resp = final_state.get("final_response", {})
 
         # Persist traces to database
         for trace_data in traces:
@@ -81,7 +85,7 @@ async def run_agent_workflow(
 
         session_record.status = "completed" if not error else "failed"
         session_record.plan_json = json.dumps(plan)
-        session_record.findings_json = json.dumps(findings)
+        session_record.findings_json = json.dumps(final_resp if final_resp else findings)
         session_record.report_markdown = report_md
         session_record.error_message = error
         session_record.total_execution_time_ms = duration_ms
@@ -112,6 +116,23 @@ async def run_agent_workflow(
             total_execution_time_ms=duration_ms,
             gemini_used=gemini_used,
             error=error,
+            question=final_resp.get("question", request.query),
+            generated_sql=final_resp.get("generated_sql"),
+            direct_answer=final_resp.get("direct_answer"),
+            key_insights=final_resp.get("key_insights", []),
+            business_implications=final_resp.get("business_implications", []),
+            trends_and_patterns=final_resp.get("trends_and_patterns"),
+            anomalies=final_resp.get("anomalies", []),
+            suggested_questions=final_resp.get("suggested_questions", []),
+            statistical_summary=final_resp.get("statistical_summary", {}),
+            chart_config=final_resp.get("chart_config"),
+            records=final_resp.get("records", []),
+            columns=final_resp.get("columns", []),
+            row_count=final_resp.get("row_count", 0),
+            execution_time_ms=final_resp.get("execution_time_ms", 0.0),
+            generation_time_ms=final_resp.get("generation_time_ms", 0.0),
+            analysis_time_ms=final_resp.get("analysis_time_ms", 0.0),
+            total_time_ms=duration_ms,
         )
 
     except Exception as e:
@@ -144,3 +165,34 @@ async def list_sessions(
         }
         for s in sessions
     ]
+
+
+@router.get("/sessions/{session_id}", summary="Get Full Historical Session Payload")
+async def get_session(
+    session_id: str,
+    db: AsyncSession = Depends(get_db),
+) -> Dict[str, Any]:
+    """Retrieves full cached output payload for a historical session."""
+    result = await db.execute(
+        select(AnalysisSession).where(AnalysisSession.id == session_id)
+    )
+    session = result.scalar_one_or_none()
+    if not session:
+        raise HTTPException(status_code=404, detail="Session not found")
+
+    payload = {}
+    if session.findings_json:
+        try:
+            payload = json.loads(session.findings_json)
+        except Exception:
+            payload = {}
+
+    return {
+        "id": session.id,
+        "query": session.query,
+        "dataset_name": session.dataset_name,
+        "status": session.status,
+        "total_execution_time_ms": session.total_execution_time_ms,
+        "created_at": session.created_at.isoformat() if session.created_at else None,
+        "response": payload,
+    }

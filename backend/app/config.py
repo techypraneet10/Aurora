@@ -57,7 +57,7 @@ class Settings(BaseSettings):
         description="Google Gemini API Key for autonomous LLM reasoning"
     )
     GEMINI_MODEL: str = Field(
-        default="gemini-3.8-flash",
+        default="gemini-3.5-flash-lite",
         description="Gemini Model Identifier"
     )
 

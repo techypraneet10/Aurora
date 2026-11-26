@@ -42,7 +42,29 @@ __all__ = [
     "TableSchemaDetail",
     "SchemaRelationship",
     "FullSchemaResponse",
-    "TablePreviewResponse",
     "TableIngestionReport",
     "IngestionSummaryResponse",
+    "SQLAskRequest",
+    "SQLAskResponse",
+    "SQLValidateRequest",
+    "SQLValidateResponse",
+    "SuggestedQuestion",
+    "InsightRequest",
+    "InsightResponse",
+    "ChartConfig",
+    "ExportReportRequest",
 ]
+
+from app.schemas.sql import (
+    SQLAskRequest,
+    SQLAskResponse,
+    SQLValidateRequest,
+    SQLValidateResponse,
+    SuggestedQuestion,
+)
+from app.schemas.analysis import (
+    ChartConfig,
+    ExportReportRequest,
+    InsightRequest,
+    InsightResponse,
+)

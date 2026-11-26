@@ -1,123 +1,153 @@
 import time
-from typing import Dict, Any, List
+from typing import Any, Dict, List
 from app.agents.state import AuroraAgentState
 from app.services.dataset_service import dataset_service
-from app.services.gemini_client import gemini_service
+from app.services.pandas_analysis_service import pandas_analysis_service
 from app.utils.logger import logger
 
 
 async def analyst_node(state: AuroraAgentState) -> Dict[str, Any]:
     """
     Statistical Analyst Node:
-    Performs data science computations (Pandas descriptive stats, Scikit-Learn KMeans clustering, correlations)
-    and extracts empirical findings.
+    Performs rigorous data analysis using Pandas on actual SQL query results:
+    computes summary statistics, group comparisons, period trends, and IQR anomalies.
+    Provides backward compatibility for dataset-level profiling.
     """
     start_time = time.time()
-    query = state.get("query", "")
-    dataset_name = state.get("dataset_name", "sample_orders.csv")
+    user_question = state.get("user_question") or state.get("query", "")
+    records = state.get("query_results", [])
+    columns = state.get("columns", [])
     traces = list(state.get("traces", []))
-    gemini_used = state.get("gemini_used", False)
+    errors = list(state.get("errors", []))
 
-    logger.info(f"[Analyst Node] Executing statistical computations on '{dataset_name}'")
+    logger.info(f"[Analyst Agent] Performing statistical computation on {len(records)} query records.")
 
+    statistical_analysis: Dict[str, Any] = {}
     findings: List[Dict[str, Any]] = []
     observations: List[str] = []
 
-    try:
-        overview = dataset_service.get_analytics_overview(dataset_name)
-        clustering = dataset_service.perform_cluster_segmentation(dataset_name, n_clusters=3)
-        summary = dataset_service.get_summary(dataset_name)
+    if records:
+        try:
+            # 1. Primary Pandas Analysis on live SQL query results
+            statistical_analysis = pandas_analysis_service.analyze_query_results(
+                records=records,
+                columns=columns,
+            )
 
-        # 1. Core KPIs
-        findings.append({
-            "dimension": "Order Volume & Revenue",
-            "metric": "total_revenue",
-            "value": f"R$ {overview.total_revenue:,.2f}",
-            "sample_size": overview.total_orders,
-            "avg_order_value": f"R$ {overview.average_order_value:,.2f}",
-        })
-        observations.append(
-            f"Analyzed {overview.total_orders} orders generating R$ {overview.total_revenue:,.2f} total GMV."
-        )
+            # Build backward-compatible findings list
+            numeric_summaries = statistical_analysis.get("numeric_summaries", {})
+            for col, stats in numeric_summaries.items():
+                findings.append({
+                    "dimension": f"Metric Summary: {col}",
+                    "metric": col,
+                    "mean": stats.get("mean"),
+                    "median": stats.get("median"),
+                    "min": stats.get("min"),
+                    "max": stats.get("max"),
+                    "sum": stats.get("sum"),
+                })
+                observations.append(
+                    f"Column '{col}': mean={stats.get('mean')}, median={stats.get('median')}, sum={stats.get('sum')} across {len(records)} records."
+                )
 
-        # 2. Logistics & Customer Experience
-        findings.append({
-            "dimension": "Logistics & Satisfaction",
-            "metric": "delivery_satisfaction",
-            "avg_delivery_days": f"{overview.average_delivery_days} days",
-            "avg_review_score": f"{overview.average_review_score} / 5.0",
-        })
-        observations.append(
-            f"Mean delivery duration is {overview.average_delivery_days} days with average satisfaction of {overview.average_review_score}/5."
-        )
+            group_comp = statistical_analysis.get("group_comparisons")
+            if group_comp:
+                top = group_comp.get("top_contributor")
+                if top:
+                    findings.append({
+                        "dimension": "Top Group Contribution",
+                        "category": top.get("category"),
+                        "value": top.get("value"),
+                        "share_pct": f"{top.get('share_pct')}%",
+                    })
+                    observations.append(
+                        f"Top contributor is '{top.get('category')}' with {top.get('share_pct')}% share of total volume."
+                    )
 
-        # 3. Behavioral Clusters (Scikit-Learn)
-        if clustering.get("status") == "success":
+            anomalies = statistical_analysis.get("anomalies", [])
+            if anomalies:
+                findings.append({
+                    "dimension": "IQR Anomaly Detection",
+                    "anomaly_count": len(anomalies),
+                    "items": anomalies[:5],
+                })
+                observations.append(
+                    f"Detected {len(anomalies)} statistical outlier values using 1.5 * IQR bounds."
+                )
+
+            thought = f"Completed Pandas empirical analysis on {len(records)} records."
+            action = f"Calculated descriptive statistics across {len(numeric_summaries)} numeric fields and detected {len(anomalies)} outliers."
+            obs = f"Analyzed {len(records)} records across {len(columns)} columns."
+
+        except Exception as e:
+            logger.error(f"[Analyst Agent] Error during Pandas analysis: {e}", exc_info=True)
+            errors.append(f"Analyst Error: {str(e)}")
+            statistical_analysis = {"status": "error", "error": str(e), "row_count": len(records)}
+            thought = f"Pandas analysis encountered an exception: {str(e)}"
+            action = "Handled analysis exception gracefully without terminating workflow."
+            obs = f"Error: {str(e)}"
+
+    elif state.get("dataset_name") and not state.get("generated_sql"):
+        # Legacy fallback if testing without SQL pipeline
+        dataset_name = state.get("dataset_name", "sample_orders.csv")
+        try:
+            overview = dataset_service.get_analytics_overview(dataset_name)
             findings.append({
-                "dimension": "Scikit-Learn Clustering Segments",
-                "metric": "kmeans_clusters",
-                "clusters": clustering.get("segments", []),
+                "dimension": "Order Volume & Revenue",
+                "metric": "total_revenue",
+                "value": f"R$ {overview.total_revenue:,.2f}",
+                "sample_size": overview.total_orders,
+                "avg_order_value": f"R$ {overview.average_order_value:,.2f}",
             })
             observations.append(
-                f"Discovered {len(clustering.get('segments', []))} distinct behavioral clusters based on order value and transit duration."
+                f"Analyzed {overview.total_orders} orders generating R$ {overview.total_revenue:,.2f} total GMV."
             )
-
-        # 4. Correlation Analysis
-        if "delivery_days" in summary.correlations and "review_score" in summary.correlations["delivery_days"]:
-            corr_val = summary.correlations["delivery_days"]["review_score"]
-            findings.append({
-                "dimension": "Correlation Analysis",
-                "metric": "delivery_vs_satisfaction_corr",
-                "pearson_r": corr_val,
-                "interpretation": "Negative correlation indicates longer delivery times correlate with lower customer review scores."
-                if corr_val < 0 else "Neutral or positive correlation.",
-            })
-            observations.append(f"Correlation between transit days and review score is {corr_val}.")
-
-    except Exception as e:
-        logger.error(f"[Analyst Node] Analysis failed: {e}", exc_info=True)
-        findings.append({"error": str(e)})
-        observations.append(f"Error during analysis: {e}")
-
-    thought = "Completed empirical Pandas statistical aggregation and Scikit-Learn unsupervised clustering."
-
-    if gemini_service.is_configured:
-        prompt = f"""
-Query: "{query}"
-Empirical Findings:
-{findings}
-
-Observations:
-{observations}
-
-Analyze these numerical findings in the context of the user query. Extract 2-3 concise, rigorous data-backed analytical deductions.
-"""
-        try:
-            ai_insights = await gemini_service.generate_text(
-                prompt=prompt,
-                system_instruction="You are an empirical senior business intelligence analyst interpreting statistical model outputs.",
-            )
-            gemini_used = True
-            observations.append(f"Gemini LLM deduction: {ai_insights.strip()}")
-            thought = "Empirical statistics successfully enriched with real Gemini LLM causal reasoning."
+            statistical_analysis = {
+                "row_count": overview.total_orders,
+                "numeric_summaries": {
+                    "total_revenue": {"sum": overview.total_revenue, "mean": overview.average_order_value}
+                },
+                "anomalies": [],
+            }
+            thought = "Executed dataset-level profiling fallback."
+            action = f"Extracted overview KPIs from {dataset_name}."
+            obs = f"Analyzed dataset: {dataset_name}"
         except Exception as e:
-            logger.warning(f"[Analyst Node] Gemini deduction failed: {e}")
+            logger.warning(f"[Analyst Agent] Dataset overview fallback failed: {e}")
+            statistical_analysis = {"status": "empty", "row_count": 0}
+            thought = "No data available."
+            action = "No computations performed."
+            obs = "Empty dataset"
+
+    else:
+        # Zero records or previous SQL error
+        statistical_analysis = {
+            "status": "empty",
+            "row_count": 0,
+            "numeric_summaries": {},
+            "anomalies": [],
+        }
+        observations.append("No records available to compute statistical distributions.")
+        thought = "Zero records returned by SQL agent. Skipping statistical aggregation."
+        action = "Recorded zero records state."
+        obs = "No query records."
 
     duration_ms = round((time.time() - start_time) * 1000, 2)
     step_trace = {
-        "step_number": 2,
+        "step_number": 3,
         "agent_role": "analyst",
         "thought_process": thought,
-        "action_taken": "Calculated descriptive statistics, correlation matrix, and Scikit-Learn KMeans segments",
-        "observation_data": f"{len(findings)} metric groups analyzed across {len(observations)} observations",
+        "action_taken": action,
+        "observation_data": obs,
         "execution_time_ms": duration_ms,
     }
     traces.append(step_trace)
 
     return {
-        "current_step": 2,
+        "statistical_analysis": statistical_analysis,
         "statistical_findings": findings,
         "observations": observations,
+        "current_step": 3,
         "traces": traces,
-        "gemini_used": gemini_used,
+        "errors": errors,
     }

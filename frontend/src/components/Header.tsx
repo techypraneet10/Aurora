@@ -1,5 +1,5 @@
 import React from 'react';
-import { RefreshCw, Database, Sparkles, Activity } from 'lucide-react';
+import { RefreshCw, Database, Sparkles } from 'lucide-react';
 import type { HealthResponse } from '../types';
 
 interface HeaderProps {
@@ -11,7 +11,9 @@ interface HeaderProps {
 
 export const Header: React.FC<HeaderProps> = ({ pageTitle, health, loading, onRefresh }) => {
   const isHealthy = health?.status === 'healthy';
+  const isDbReady = health?.database?.connected;
   const isGeminiReady = health?.gemini?.configured;
+  const modelName = health?.gemini?.model || 'Gemini 3.5';
 
   return (
     <header className="app-header">
@@ -22,52 +24,86 @@ export const Header: React.FC<HeaderProps> = ({ pageTitle, health, loading, onRe
       </div>
 
       <div className="header-actions">
-        {/* Backend Connectivity Status */}
-        <div className="status-pill" title={health ? `Backend ${health.environment} environment` : 'Connecting...'}>
-          <span
-            className={`status-dot pulsing ${
-              health ? (isHealthy ? 'healthy' : 'degraded') : 'offline'
-            }`}
-          />
-          <Activity size={14} color="var(--text-muted)" />
-          <span>
-            {health ? (isHealthy ? 'Core API Online' : 'Core API Degraded') : 'Connecting API...'}
-          </span>
+        {/* Compact Integrated System Status Strip in Clean Light Mode */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          {/* API Health */}
+          <div
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              padding: '4px 10px',
+              borderRadius: '999px',
+              fontSize: '0.74rem',
+              fontWeight: 600,
+              backgroundColor: isHealthy ? '#ECFDF5' : '#FEF2F2',
+              color: isHealthy ? '#047857' : '#B91C1C',
+              border: `1px solid ${isHealthy ? '#A7F3D0' : '#FECACA'}`,
+            }}
+            title={isHealthy ? 'FastAPI Backend Online' : 'Backend Degraded'}
+          >
+            <span
+              style={{
+                width: 6,
+                height: 6,
+                borderRadius: '50%',
+                backgroundColor: isHealthy ? '#059669' : '#DC2626',
+              }}
+              className={isHealthy ? 'pulsing' : ''}
+            />
+            <span>API Online</span>
+          </div>
+
+          {/* SQLite DB */}
+          <div
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              padding: '4px 10px',
+              borderRadius: '999px',
+              fontSize: '0.74rem',
+              fontWeight: 600,
+              backgroundColor: isDbReady ? '#EFF6FF' : '#FEF2F2',
+              color: isDbReady ? '#1D4ED8' : '#B91C1C',
+              border: `1px solid ${isDbReady ? '#BFDBFE' : '#FECACA'}`,
+            }}
+            title={isDbReady ? 'SQLite Connected (mode=ro, 1.55M rows)' : 'Database Offline'}
+          >
+            <Database size={12} color={isDbReady ? '#2563EB' : '#DC2626'} />
+            <span>{isDbReady ? 'SQLite (1.55M)' : 'DB Offline'}</span>
+          </div>
+
+          {/* Gemini Model */}
+          <div
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              padding: '4px 10px',
+              borderRadius: '999px',
+              fontSize: '0.74rem',
+              fontWeight: 600,
+              backgroundColor: isGeminiReady ? '#F5F3FF' : '#FFFBEB',
+              color: isGeminiReady ? '#6D28D9' : '#B45309',
+              border: `1px solid ${isGeminiReady ? '#DDD6FE' : '#FDE68A'}`,
+            }}
+            title={isGeminiReady ? `Google Gemini Autonomous Reasoning Active (${modelName})` : 'Gemini Key Missing'}
+          >
+            <Sparkles size={12} color={isGeminiReady ? '#7C3AED' : '#D97706'} />
+            <span>{isGeminiReady ? modelName.replace('gemini-', '') : 'No Key'}</span>
+          </div>
         </div>
 
-        {/* Database Status */}
-        <div className="status-pill" title={`Driver: ${health?.database?.dialect || 'sqlite'}`}>
-          <Database size={14} color="var(--aurora-blue)" />
-          <span>
-            {health?.database?.connected ? 'SQLite Ready' : 'Database Offline'}
-          </span>
-        </div>
-
-        {/* Gemini Backend Status */}
-        <div
-          className="status-pill"
-          style={{
-            borderColor: isGeminiReady ? 'rgba(0, 242, 254, 0.4)' : 'rgba(246, 211, 101, 0.4)',
-            background: isGeminiReady ? 'rgba(0, 242, 254, 0.08)' : 'rgba(246, 211, 101, 0.08)',
-          }}
-          title={health?.gemini?.status_message || 'Gemini status'}
-        >
-          <Sparkles size={14} color={isGeminiReady ? 'var(--aurora-cyan)' : 'var(--aurora-amber)'} />
-          <span style={{ color: isGeminiReady ? 'var(--aurora-cyan)' : 'var(--aurora-amber)' }}>
-            {isGeminiReady ? `Gemini Active (${health?.gemini.model})` : 'Gemini Key Missing in .env'}
-          </span>
-        </div>
-
-        {/* Refresh Diagnostics */}
+        {/* Minimal Refresh Icon Button */}
         <button
-          className="btn btn-secondary"
+          className="icon-btn"
           onClick={onRefresh}
           disabled={loading}
-          title="Refresh diagnostics"
-          style={{ padding: '8px 12px' }}
+          title="Refresh health and telemetry"
+          style={{ width: 30, height: 30 }}
         >
-          <RefreshCw size={15} className={loading ? 'spinning' : ''} />
-          <span>Refresh</span>
+          <RefreshCw size={13} className={loading ? 'spinning' : ''} />
         </button>
       </div>
     </header>

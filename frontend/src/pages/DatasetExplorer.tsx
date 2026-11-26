@@ -109,22 +109,23 @@ export const DatasetExplorer: React.FC<DatasetExplorerProps> = () => {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '6px' }}>
-              <FileSpreadsheet size={22} color="var(--aurora-cyan)" />
-              <h2 style={{ fontSize: '1.45rem' }}>Olist Brazilian E-Commerce Database</h2>
+              <FileSpreadsheet size={22} color="#2563EB" />
+              <h2 style={{ fontSize: '1.45rem', color: '#0F172A' }}>Olist Brazilian E-Commerce Database</h2>
               <span
                 style={{
                   fontSize: '0.72rem',
                   padding: '3px 9px',
                   borderRadius: '999px',
-                  background: 'rgba(0, 245, 160, 0.15)',
-                  color: 'var(--aurora-emerald)',
+                  background: '#ECFDF5',
+                  color: '#047857',
+                  border: '1px solid #A7F3D0',
                   fontWeight: 600,
                 }}
               >
                 SQLite Ingestion Ready
               </span>
             </div>
-            <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem' }}>
+            <p style={{ color: '#475569', fontSize: '0.88rem' }}>
               All 9 original Brazilian E-Commerce CSV files loaded into high-performance SQLite.
               Preserves 100% of historical records, date timestamps, and relationship indexes.
             </p>
@@ -132,28 +133,28 @@ export const DatasetExplorer: React.FC<DatasetExplorerProps> = () => {
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '24px' }}>
             <div style={{ textAlign: 'right' }}>
-              <div style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--aurora-cyan)' }}>
+              <div style={{ fontSize: '1.5rem', fontWeight: 800, color: '#2563EB', fontVariantNumeric: 'tabular-nums' }}>
                 {datasetStatus ? datasetStatus.total_records.toLocaleString() : '1,550,922'}
               </div>
-              <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>
+              <div style={{ fontSize: '0.72rem', color: '#64748B', textTransform: 'uppercase', fontWeight: 600 }}>
                 Total Ingested Records
               </div>
             </div>
 
             <div style={{ textAlign: 'right' }}>
-              <div style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--aurora-blue)' }}>
+              <div style={{ fontSize: '1.5rem', fontWeight: 800, color: '#3B82F6', fontVariantNumeric: 'tabular-nums' }}>
                 {datasetStatus ? datasetStatus.total_tables : 9} / 9
               </div>
-              <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>
+              <div style={{ fontSize: '0.72rem', color: '#64748B', textTransform: 'uppercase', fontWeight: 600 }}>
                 Relational Tables
               </div>
             </div>
 
             <div style={{ textAlign: 'right' }}>
-              <div style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--aurora-violet)' }}>
+              <div style={{ fontSize: '1.5rem', fontWeight: 800, color: '#4F46E5', fontVariantNumeric: 'tabular-nums' }}>
                 {datasetStatus ? `${datasetStatus.database_size_mb} MB` : '179 MB'}
               </div>
-              <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>
+              <div style={{ fontSize: '0.72rem', color: '#64748B', textTransform: 'uppercase', fontWeight: 600 }}>
                 Database Footprint
               </div>
             </div>
@@ -174,7 +175,7 @@ export const DatasetExplorer: React.FC<DatasetExplorerProps> = () => {
 
       {/* Table Selector Pills */}
       <div className="glass-card" style={{ padding: '16px 20px' }}>
-        <div style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '10px', textTransform: 'uppercase' }}>
+        <div style={{ fontSize: '0.82rem', fontWeight: 600, color: '#64748B', marginBottom: '10px', textTransform: 'uppercase' }}>
           Select Database Table ({datasetStatus?.tables?.length || 9} Discovered):
         </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
@@ -187,16 +188,13 @@ export const DatasetExplorer: React.FC<DatasetExplorerProps> = () => {
                 onClick={() => handleSelectTable(t.table_name)}
                 style={{
                   padding: '8px 14px',
-                  borderRadius: 'var(--radius-md)',
+                  borderRadius: '8px',
                   fontSize: '0.85rem',
                   fontWeight: isSelected ? 700 : 500,
-                  background: isSelected
-                    ? 'linear-gradient(90deg, rgba(0, 242, 254, 0.2) 0%, rgba(121, 40, 202, 0.2) 100%)'
-                    : 'rgba(255, 255, 255, 0.03)',
-                  border: isSelected
-                    ? '1px solid rgba(0, 242, 254, 0.5)'
-                    : '1px solid var(--border-subtle)',
-                  color: isSelected ? 'var(--aurora-cyan)' : 'var(--text-secondary)',
+                  background: isSelected ? '#EFF6FF' : '#FFFFFF',
+                  border: isSelected ? '1px solid #BFDBFE' : '1px solid #E2E8F0',
+                  color: isSelected ? '#2563EB' : '#475569',
+                  boxShadow: '0 1px 2px rgba(15, 23, 42, 0.04)',
                 }}
               >
                 <span>{t.table_name}</span>
@@ -205,8 +203,9 @@ export const DatasetExplorer: React.FC<DatasetExplorerProps> = () => {
                     fontSize: '0.72rem',
                     padding: '2px 6px',
                     borderRadius: '4px',
-                    background: 'rgba(255, 255, 255, 0.06)',
-                    color: isSelected ? '#fff' : 'var(--text-muted)',
+                    background: isSelected ? '#DBEAFE' : '#F1F5F9',
+                    color: isSelected ? '#1E40AF' : '#64748B',
+                    fontWeight: 600,
                   }}
                 >
                   {t.row_count.toLocaleString()}
@@ -222,12 +221,12 @@ export const DatasetExplorer: React.FC<DatasetExplorerProps> = () => {
         <div className="glass-card">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Layers size={18} color="var(--aurora-blue)" />
-              <h3 style={{ fontSize: '1.15rem' }}>
-                Schema Architecture: <span style={{ color: 'var(--aurora-cyan)' }}>{selectedTable}</span>
+              <Layers size={18} color="#2563EB" />
+              <h3 style={{ fontSize: '1.15rem', color: '#0F172A' }}>
+                Schema Architecture: <span style={{ color: '#2563EB' }}>{selectedTable}</span>
               </h3>
             </div>
-            <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+            <span style={{ fontSize: '0.82rem', color: '#64748B' }}>
               {currentTableDetail.column_count} Columns • {currentTableDetail.row_count.toLocaleString()} Records
             </span>
           </div>
@@ -237,9 +236,9 @@ export const DatasetExplorer: React.FC<DatasetExplorerProps> = () => {
               <div
                 key={c.name}
                 style={{
-                  background: 'rgba(255, 255, 255, 0.02)',
-                  border: '1px solid var(--border-subtle)',
-                  borderRadius: 'var(--radius-sm)',
+                  background: '#F8FAFC',
+                  border: '1px solid #E2E8F0',
+                  borderRadius: '6px',
                   padding: '10px 12px',
                   display: 'flex',
                   justifyContent: 'space-between',
@@ -249,10 +248,10 @@ export const DatasetExplorer: React.FC<DatasetExplorerProps> = () => {
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                   {c.is_primary_key && (
                     <span title="Primary Key" style={{ display: 'inline-flex' }}>
-                      <Key size={13} color="var(--aurora-amber)" />
+                      <Key size={13} color="#D97706" />
                     </span>
                   )}
-                  <span style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--text-primary)' }}>
+                  <span style={{ fontSize: '0.84rem', fontWeight: 600, color: '#0F172A' }}>
                     {c.name}
                   </span>
                 </div>
@@ -260,10 +259,11 @@ export const DatasetExplorer: React.FC<DatasetExplorerProps> = () => {
                   style={{
                     fontSize: '0.72rem',
                     fontFamily: 'var(--font-mono)',
-                    padding: '2px 5px',
+                    padding: '2px 6px',
                     borderRadius: '4px',
-                    background: 'rgba(79, 172, 254, 0.08)',
-                    color: 'var(--aurora-blue)',
+                    background: '#EFF6FF',
+                    color: '#2563EB',
+                    fontWeight: 600,
                   }}
                 >
                   {c.type}
@@ -278,47 +278,47 @@ export const DatasetExplorer: React.FC<DatasetExplorerProps> = () => {
       <div
         className="glass-card"
         style={{
-          border: '1px solid rgba(246, 211, 101, 0.3)',
-          background: 'rgba(246, 211, 101, 0.03)',
+          border: '1px solid #FDE68A',
+          background: '#FFFBEB',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
-          <AlertTriangle size={18} color="var(--aurora-amber)" />
-          <h3 style={{ fontSize: '1.05rem', color: 'var(--aurora-amber)' }}>
+          <AlertTriangle size={18} color="#D97706" />
+          <h3 style={{ fontSize: '1.05rem', color: '#B45309', margin: 0 }}>
             Entity Relationships & Critical Revenue Calculation Guidance
           </h3>
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '16px', fontSize: '0.85rem' }}>
           <div>
-            <div style={{ fontWeight: 600, color: 'var(--text-primary)', marginBottom: 4 }}>
+            <div style={{ fontWeight: 600, color: '#0F172A', marginBottom: 4 }}>
               1. Gross Payment Volume (GMV):
             </div>
-            <code style={{ display: 'block', padding: '6px 10px', background: 'rgba(0,0,0,0.4)', borderRadius: 4, marginBottom: 4 }}>
+            <code style={{ display: 'block', padding: '6px 10px', background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 4, marginBottom: 4, color: '#0F172A' }}>
               SELECT SUM(payment_value) FROM order_payments
             </code>
-            <span style={{ color: 'var(--text-secondary)' }}>
+            <span style={{ color: '#475569' }}>
               Represents total cashflow received from customers, including freight and credit installment splits.
             </span>
           </div>
 
           <div>
-            <div style={{ fontWeight: 600, color: 'var(--text-primary)', marginBottom: 4 }}>
+            <div style={{ fontWeight: 600, color: '#0F172A', marginBottom: 4 }}>
               2. Product Merchandise Sales:
             </div>
-            <code style={{ display: 'block', padding: '6px 10px', background: 'rgba(0,0,0,0.4)', borderRadius: 4, marginBottom: 4 }}>
+            <code style={{ display: 'block', padding: '6px 10px', background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 4, marginBottom: 4, color: '#0F172A' }}>
               SELECT SUM(price) FROM order_items
             </code>
-            <span style={{ color: 'var(--text-secondary)' }}>
+            <span style={{ color: '#475569' }}>
               Represents product catalog sales (excluding freight). With freight: <code>SUM(price) + SUM(freight_value)</code>.
             </span>
           </div>
 
           <div style={{ gridColumn: '1 / -1' }}>
-            <div style={{ fontWeight: 600, color: 'var(--aurora-coral)', marginBottom: 4 }}>
+            <div style={{ fontWeight: 600, color: '#E11D48', marginBottom: 4 }}>
               ⚠️ Critical 1:Many Join Caution (Cartesian Inflation):
             </div>
-            <p style={{ color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+            <p style={{ color: '#475569', lineHeight: 1.5 }}>
               Orders have a <strong>1-to-many relationship with order_items</strong> (multiple items per order) and a{' '}
               <strong>1-to-many relationship with order_payments</strong> (split payment methods).
               Never directly join <code>order_items</code> and <code>order_payments</code> simultaneously without pre-aggregation,

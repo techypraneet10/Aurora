@@ -20,19 +20,19 @@ export const Dashboard: React.FC<DashboardProps> = ({
   onNavigateToAgents,
 }) => {
   const suggestedQueries = [
-    'Analyze the correlation between delivery transit days and customer review scores in São Paulo vs Rio.',
-    'Identify customer spending segments based on order value and freight ratio using Scikit-Learn KMeans.',
-    'Examine product category profit margins and recommend operational logistics optimizations.',
+    'Which product categories generate the most revenue?',
+    'Which customer states generate the highest sales?',
+    'What is the average customer review score?',
   ];
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
       {/* Welcome Banner */}
       <div
         className="glass-card"
         style={{
-          background: 'linear-gradient(135deg, rgba(0, 242, 254, 0.08) 0%, rgba(121, 40, 202, 0.08) 100%)',
-          border: '1px solid rgba(0, 242, 254, 0.2)',
+          background: 'linear-gradient(135deg, #EFF6FF 0%, #FFFFFF 100%)',
+          border: '1px solid #BFDBFE',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
@@ -42,26 +42,36 @@ export const Dashboard: React.FC<DashboardProps> = ({
       >
         <div style={{ maxWidth: '650px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-            <Sparkles size={18} color="var(--aurora-cyan)" />
-            <span style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--aurora-cyan)', textTransform: 'uppercase' }}>
-              Autonomous Research Intelligence Active
+            <Sparkles size={16} color="#2563EB" />
+            <span
+              style={{
+                fontSize: '0.78rem',
+                fontWeight: 600,
+                color: '#2563EB',
+                textTransform: 'uppercase',
+                letterSpacing: '0.04em',
+                background: '#DBEAFE',
+                padding: '3px 8px',
+                borderRadius: '6px',
+              }}
+            >
+              Autonomous Analytics Intelligence Active
             </span>
           </div>
-          <h2 style={{ fontSize: '1.65rem', marginBottom: '8px' }}>
+          <h2 style={{ fontSize: '1.6rem', marginBottom: '8px', fontWeight: 700, color: '#0F172A' }}>
             Welcome to <span className="gradient-text">AURORA</span>
           </h2>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem', lineHeight: 1.5 }}>
-            Research-oriented autonomous business intelligence. Seamlessly combining LangGraph multi-agent orchestration,
-            Google Gemini generative reasoning, and deterministic Pandas/Scikit-Learn statistical telemetry on Brazilian E-Commerce operations.
+          <p style={{ color: '#475569', fontSize: '0.9rem', lineHeight: 1.55 }}>
+            Agentic AI Data Analyst powered by LangGraph, SQLite, Google Gemini, and deterministic statistical analytics on Brazilian E-Commerce operations.
           </p>
         </div>
 
         <button
           className="btn btn-primary"
           onClick={() => onNavigateToAgents()}
-          style={{ padding: '12px 24px', fontSize: '0.95rem' }}
+          style={{ padding: '11px 22px', fontSize: '0.9rem' }}
         >
-          <span>Launch Agent Research</span>
+          <span>Ask AURORA</span>
           <ArrowRight size={16} />
         </button>
       </div>
@@ -73,41 +83,41 @@ export const Dashboard: React.FC<DashboardProps> = ({
           value={overview ? `R$ ${overview.total_revenue.toLocaleString()}` : 'R$ 0.00'}
           subtitle={overview ? `Avg Order: R$ ${overview.average_order_value.toFixed(2)}` : 'Loading...'}
           icon={DollarSign}
-          accentColor="var(--aurora-cyan)"
+          accentColor="#2563EB"
         />
         <StatCard
           title="Order Ingestion Volume"
           value={overview ? overview.total_orders.toLocaleString() : '0'}
           subtitle={overview ? `${health?.dataset?.record_count || 0} sample records indexed` : 'Loading...'}
           icon={ShoppingCart}
-          accentColor="var(--aurora-blue)"
+          accentColor="#3B82F6"
         />
         <StatCard
           title="Average Transit Duration"
           value={overview ? `${overview.average_delivery_days} days` : '0 days'}
           subtitle="Logistics fulfillment latency"
           icon={Truck}
-          accentColor="var(--aurora-violet)"
+          accentColor="#0D9488"
         />
         <StatCard
           title="Customer Satisfaction"
           value={overview ? `${overview.average_review_score} / 5.0` : '0.0 / 5.0'}
           subtitle="Review feedback score"
           icon={Star}
-          accentColor="var(--aurora-amber)"
+          accentColor="#D97706"
         />
       </div>
 
-      {/* Suggested Autonomous Research Prompts */}
+      {/* Suggested Inquiries */}
       <div className="glass-card">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
           <Sparkles size={16} color="var(--aurora-cyan)" />
-          <h3 style={{ fontSize: '1.05rem' }}>Autonomous Research Hypotheses</h3>
+          <h3 style={{ fontSize: '1.02rem', fontWeight: 600 }}>Suggested Business Inquiries</h3>
         </div>
-        <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '16px' }}>
-          Select a business question below to trigger the 3-node LangGraph autonomous workflow (Planner → Analyst → Reporter):
+        <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginBottom: '14px' }}>
+          Select a business question below to trigger the 6-node LangGraph multi-agent workflow (Planner → SQL Agent → Analyst → Insight Generator → Visualization → Reporter):
         </p>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
           {suggestedQueries.map((query, idx) => (
             <button
               key={idx}
@@ -116,12 +126,12 @@ export const Dashboard: React.FC<DashboardProps> = ({
               style={{
                 justifyContent: 'space-between',
                 textAlign: 'left',
-                padding: '12px 18px',
-                fontSize: '0.88rem',
+                padding: '11px 16px',
+                fontSize: '0.86rem',
               }}
             >
               <span>{query}</span>
-              <ArrowRight size={15} color="var(--aurora-cyan)" />
+              <ArrowRight size={14} color="var(--aurora-cyan)" />
             </button>
           ))}
         </div>

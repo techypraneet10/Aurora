@@ -45,19 +45,19 @@ export const AgentWorkflow: React.FC<AgentWorkflowProps> = ({ health, initialQue
         <div
           className="glass-card"
           style={{
-            borderColor: 'rgba(246, 211, 101, 0.3)',
-            background: 'rgba(246, 211, 101, 0.05)',
+            borderColor: '#fde68a',
+            background: '#fffbeb',
             display: 'flex',
             alignItems: 'center',
             gap: '14px',
           }}
         >
-          <AlertCircle size={22} color="var(--aurora-amber)" />
+          <AlertCircle size={22} color="#d97706" />
           <div>
-            <div style={{ fontWeight: 600, color: 'var(--aurora-amber)', marginBottom: 2 }}>
+            <div style={{ fontWeight: 600, color: '#b45309', marginBottom: 2 }}>
               Deterministic Empirical Analysis Mode Active
             </div>
-            <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+            <div style={{ fontSize: '0.84rem', color: '#78350f' }}>
               GEMINI_API_KEY is not yet configured in <code>backend/.env</code>. The multi-agent workflow
               will execute full empirical calculations using Pandas and Scikit-Learn.
               To activate live Google Gemini generative reasoning, provide your key in <code>backend/.env</code>.
@@ -117,15 +117,15 @@ export const AgentWorkflow: React.FC<AgentWorkflowProps> = ({ health, initialQue
         <div
           className="glass-card"
           style={{
-            borderColor: 'rgba(255, 88, 88, 0.4)',
-            background: 'rgba(255, 88, 88, 0.08)',
-            color: 'var(--aurora-coral)',
+            borderColor: '#fecaca',
+            background: '#fef2f2',
+            color: '#b91c1c',
             display: 'flex',
             alignItems: 'center',
             gap: '12px',
           }}
         >
-          <AlertCircle size={20} />
+          <AlertCircle size={20} color="#b91c1c" />
           <span>{error}</span>
         </div>
       )}

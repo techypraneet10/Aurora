@@ -26,17 +26,17 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ health }) => {
       <div
         className="glass-card"
         style={{
-          border: '1px solid rgba(0, 245, 160, 0.3)',
-          background: 'rgba(0, 245, 160, 0.04)',
+          border: '1px solid #bbf7d0',
+          background: '#f0fdf4',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '6px' }}>
-          <ShieldCheck size={20} color="var(--aurora-emerald)" />
-          <h3 style={{ fontSize: '1.05rem', color: 'var(--aurora-emerald)' }}>
+          <ShieldCheck size={20} color="#16a34a" />
+          <h3 style={{ fontSize: '1.05rem', color: '#15803d' }}>
             Zero Client-Side Secret Exposure Architecture
           </h3>
         </div>
-        <p style={{ fontSize: '0.86rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+        <p style={{ fontSize: '0.86rem', color: '#166534', lineHeight: 1.5 }}>
           All LLM authentication tokens, including <code>GEMINI_API_KEY</code>, reside exclusively within
           the server-side Python runtime (loaded via <code>backend/.env</code>).
           The React single-page frontend communicates solely through authenticated FastAPI endpoints.
@@ -46,7 +46,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ health }) => {
       {/* Gemini Integration Status Card */}
       <div className="glass-card">
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
-          <KeyRound size={18} color={isGeminiReady ? 'var(--aurora-cyan)' : 'var(--aurora-amber)'} />
+          <KeyRound size={18} color={isGeminiReady ? '#2563eb' : '#d97706'} />
           <h3 style={{ fontSize: '1.15rem' }}>Google Gemini Autonomous LLM Configuration</h3>
         </div>
 
@@ -57,21 +57,21 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ health }) => {
             gap: '12px',
             padding: '16px',
             borderRadius: 'var(--radius-md)',
-            background: isGeminiReady ? 'rgba(0, 242, 254, 0.05)' : 'rgba(246, 211, 101, 0.05)',
-            border: `1px solid ${isGeminiReady ? 'rgba(0, 242, 254, 0.25)' : 'rgba(246, 211, 101, 0.25)'}`,
+            background: isGeminiReady ? '#eff6ff' : '#fffbeb',
+            border: `1px solid ${isGeminiReady ? '#bfdbfe' : '#fde68a'}`,
             marginBottom: '18px',
           }}
         >
           {isGeminiReady ? (
-            <CheckCircle2 size={24} color="var(--aurora-cyan)" />
+            <CheckCircle2 size={24} color="#2563eb" />
           ) : (
-            <AlertTriangle size={24} color="var(--aurora-amber)" />
+            <AlertTriangle size={24} color="#d97706" />
           )}
           <div>
-            <div style={{ fontWeight: 600, color: isGeminiReady ? 'var(--aurora-cyan)' : 'var(--aurora-amber)' }}>
+            <div style={{ fontWeight: 600, color: isGeminiReady ? '#1d4ed8' : '#b45309' }}>
               {isGeminiReady ? 'Gemini API Active & Authenticated' : 'GEMINI_API_KEY Missing in backend/.env'}
             </div>
-            <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginTop: 2 }}>
+            <div style={{ fontSize: '0.84rem', color: '#475569', marginTop: 2 }}>
               {health?.gemini?.status_message}
             </div>
           </div>

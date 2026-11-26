@@ -72,11 +72,12 @@ export const ReportViewer: React.FC<ReportViewerProps> = ({
           )}
           <span
             style={{
-              fontSize: '0.72rem',
-              padding: '3px 8px',
+              fontSize: '0.74rem',
+              padding: '4px 10px',
               borderRadius: '999px',
-              background: geminiUsed ? 'rgba(0, 242, 254, 0.15)' : 'rgba(246, 211, 101, 0.15)',
-              color: geminiUsed ? 'var(--aurora-cyan)' : 'var(--aurora-amber)',
+              background: geminiUsed ? '#eff6ff' : '#fffbeb',
+              border: `1px solid ${geminiUsed ? '#bfdbfe' : '#fde68a'}`,
+              color: geminiUsed ? '#1d4ed8' : '#b45309',
               fontWeight: 600,
             }}
           >

@@ -1,117 +1,154 @@
 import time
-from typing import Dict, Any
+from typing import Any, Dict, List
 from app.agents.state import AuroraAgentState
-from app.services.gemini_client import gemini_service
 from app.utils.logger import logger
 
 
 async def reporter_node(state: AuroraAgentState) -> Dict[str, Any]:
     """
     Synthesis & Reporter Node:
-    Synthesizes research findings into an executive-ready business intelligence report.
+    Assembles the complete structured response (InsightResponse schema),
+    generates an executive markdown report, aggregates execution metrics,
+    and logs final traces.
     """
     start_time = time.time()
-    query = state.get("query", "")
-    dataset_name = state.get("dataset_name", "sample_orders.csv")
+    user_question = state.get("user_question") or state.get("query", "")
+    generated_sql = state.get("generated_sql", "")
+    query_results = state.get("query_results", [])
+    columns = state.get("columns", [])
+    row_count = state.get("row_count", len(query_results))
+    statistical_analysis = state.get("statistical_analysis", {})
+    ai_insights = state.get("ai_insights", {})
+    chart_config = state.get("chart_config")
     plan = state.get("plan", [])
     findings = state.get("statistical_findings", [])
     observations = state.get("observations", [])
     traces = list(state.get("traces", []))
-    gemini_used = state.get("gemini_used", False)
+    errors = list(state.get("errors", []))
 
-    logger.info(f"[Reporter Node] Synthesizing executive report for query: '{query}'")
+    logger.info(f"[Reporter Agent] Assembling final executive synthesis for: '{user_question}'")
 
-    report_markdown = ""
-    thought = ""
+    has_fatal_error = bool(errors and not query_results)
+    status_str = "error" if has_fatal_error else "success"
+    primary_error = errors[0] if has_fatal_error else None
 
-    if gemini_service.is_configured:
-        prompt = f"""
-You are the Executive Intelligence Synthesizer for AURORA.
-Research Query: "{query}"
-Dataset Evaluated: {dataset_name}
+    # Step timings extraction
+    generation_time_ms = 0.0
+    analysis_time_ms = 0.0
+    execution_time_ms = 0.0
 
-Research Plan:
-{plan}
+    for t in traces:
+        role = t.get("agent_role")
+        duration = t.get("execution_time_ms", 0.0)
+        if role == "sql_agent":
+            generation_time_ms = duration
+        elif role == "analyst":
+            analysis_time_ms = duration
+        elif role == "reporter":
+            execution_time_ms = duration
 
-Empirical Findings:
-{findings}
+    # 1. Structured Final Response dict (matches InsightResponse)
+    final_response = {
+        "question": user_question,
+        "generated_sql": generated_sql,
+        "direct_answer": ai_insights.get("direct_answer", "Analysis completed."),
+        "key_insights": ai_insights.get("key_insights", []),
+        "business_implications": ai_insights.get("business_implications", []),
+        "trends_and_patterns": ai_insights.get("trends_and_patterns", ""),
+        "anomalies": ai_insights.get("anomalies", []),
+        "suggested_questions": ai_insights.get("suggested_questions", []),
+        "statistical_summary": statistical_analysis,
+        "chart_config": chart_config,
+        "records": query_results,
+        "columns": columns,
+        "row_count": row_count,
+        "execution_time_ms": execution_time_ms,
+        "generation_time_ms": generation_time_ms,
+        "analysis_time_ms": analysis_time_ms,
+        "total_time_ms": round(sum(t.get("execution_time_ms", 0.0) for t in traces), 2),
+        "status": status_str,
+        "error": primary_error,
+    }
 
-Observations:
-{observations}
+    # 2. Markdown Report Synthesis
+    report_sections = [
+        f"# AURORA Executive Business Intelligence Report",
+        f"**Question**: {user_question}",
+        f"**Status**: `{status_str.upper()}` | **Records Analyzed**: `{row_count:,}`",
+        "",
+        "## Executive Summary",
+        ai_insights.get("direct_answer", "No executive summary available."),
+        "",
+        "## Key Business Insights",
+    ]
 
-Generate a comprehensive, executive-level research report in clean GitHub-flavored Markdown. Include:
-1. # Executive Summary (High-level answer to the query)
-2. ## Key Statistical Insights (Concrete numbers, KPIs, clusters)
-3. ## Operational Implications & Strategy (Actionable guidance)
-4. ## Methodology & Data Confidence (Sample size, data integrity)
-"""
-        try:
-            report_markdown = await gemini_service.generate_text(
-                prompt=prompt,
-                system_instruction="You are an autonomous research intelligence reporter producing high-level business intelligence reports in clean markdown.",
-            )
-            gemini_used = True
-            thought = "Executive report generated via real Gemini model."
-        except Exception as e:
-            logger.warning(f"[Reporter Node] Gemini report generation failed: {e}. Falling back to empirical report formatting.")
-            gemini_used = False
+    for insight in ai_insights.get("key_insights", []):
+        report_sections.append(f"- {insight}")
 
-    if not report_markdown:
-        # Build clean empirical report directly from computed findings
-        report_sections = [
-            f"# AURORA Business Intelligence Report",
-            f"**Query**: {query}",
-            f"**Dataset**: `{dataset_name}` | **Engine**: Pandas + Scikit-Learn + LangGraph",
-            "",
-            "> ℹ️ **Notice on AI Synthesis**: This report reflects deterministic empirical computations directly from your dataset. To activate real-time autonomous generative synthesis by Google Gemini, configure `GEMINI_API_KEY` in `backend/.env`.",
-            "",
-            "## 1. Research Execution Plan",
-        ]
-        for p in plan:
-            report_sections.append(f"- {p}")
-
+    if ai_insights.get("business_implications"):
         report_sections.extend([
             "",
-            "## 2. Empirical Statistical Findings",
+            "## Strategic & Operational Implications",
+        ])
+        for imp in ai_insights.get("business_implications", []):
+            report_sections.append(f"- {imp}")
+
+    if generated_sql:
+        report_sections.extend([
+            "",
+            "## Executed SQL Query",
+            "```sql",
+            generated_sql,
+            "```",
+        ])
+
+    if findings:
+        report_sections.extend([
+            "",
+            "## Empirical Statistical Findings",
         ])
         for f in findings:
-            dim = f.get("dimension", "Metric")
+            dim = f.get("dimension", "Metric Group")
             report_sections.append(f"### {dim}")
             for k, v in f.items():
                 if k != "dimension":
                     report_sections.append(f"- **{k.replace('_', ' ').title()}**: `{v}`")
 
+    if chart_config:
         report_sections.extend([
             "",
-            "## 3. Operational Observations",
-        ])
-        for obs in observations:
-            report_sections.append(f"- {obs}")
-
-        report_sections.extend([
-            "",
-            "## 4. Analytical Confidence & Data Integrity",
-            "- **Integrity Check**: Empirical computations executed across all non-null records.",
-            "- **Agent Trace**: Full LangGraph state transitions logged with nanosecond precision.",
+            f"## Visualization: {chart_config.get('title', 'Chart')}",
+            f"- **Chart Type**: `{chart_config.get('chart_type')}`",
+            f"- **Visual Elements**: {len(chart_config.get('series', []))} metric series mapped.",
         ])
 
-        report_markdown = "\n".join(report_sections)
-        thought = "Empirical statistical report generated and formatted from live dataset telemetry."
+    report_markdown = "\n".join(report_sections)
 
     duration_ms = round((time.time() - start_time) * 1000, 2)
     step_trace = {
-        "step_number": 3,
+        "step_number": 6,
         "agent_role": "reporter",
-        "thought_process": thought,
-        "action_taken": "Synthesized executive research report with empirical findings and recommendations",
-        "observation_data": f"Report generated with {len(report_markdown)} characters",
+        "thought_process": "Assembled final structured insight payload and executive markdown report.",
+        "action_taken": f"Compiled report ({len(report_markdown)} chars) with {len(ai_insights.get('key_insights', []))} insights.",
+        "observation_data": f"Workflow completed with status: {status_str}",
         "execution_time_ms": duration_ms,
     }
     traces.append(step_trace)
 
+    execution_metadata = {
+        "total_steps": 6,
+        "nodes_executed": ["planner", "sql_agent", "analyst", "insight_generator", "visualization", "reporter"],
+        "total_execution_time_ms": round(sum(t.get("execution_time_ms", 0.0) for t in traces), 2),
+        "row_count": row_count,
+        "has_chart": chart_config is not None,
+        "chart_type": chart_config.get("chart_type") if chart_config else None,
+    }
+
     return {
-        "current_step": 3,
+        "final_response": final_response,
         "report_markdown": report_markdown,
+        "execution_metadata": execution_metadata,
+        "current_step": 6,
         "traces": traces,
-        "gemini_used": gemini_used,
+        "error": primary_error,
     }

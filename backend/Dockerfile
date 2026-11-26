@@ -15,9 +15,10 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir --upgrade pip && \
     pip install --no-cache-dir -r requirements.txt
 
-# Copy application source code and data
+# Copy application source code, data, and sqlite database
 COPY app/ ./app/
 COPY data/ ./data/
+COPY aurora.db* ./
 
 # Expose API port
 EXPOSE 8000

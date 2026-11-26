@@ -60,10 +60,10 @@ export const AnalyticsPage: React.FC<AnalyticsPageProps> = ({ summary }) => {
               value={clusterCount}
               onChange={(e) => setClusterCount(Number(e.target.value))}
               style={{
-                background: 'var(--bg-secondary)',
-                color: 'var(--text-primary)',
-                border: '1px solid var(--border-subtle)',
-                borderRadius: 'var(--radius-sm)',
+                background: '#FFFFFF',
+                color: '#0F172A',
+                border: '1px solid #CBD5E1',
+                borderRadius: '6px',
                 padding: '6px 12px',
                 fontSize: '0.85rem',
                 outline: 'none',
@@ -78,24 +78,25 @@ export const AnalyticsPage: React.FC<AnalyticsPageProps> = ({ summary }) => {
         </div>
 
         {loadingClusters ? (
-          <div style={{ color: 'var(--text-muted)', padding: '20px 0' }}>Fitting KMeans model in scikit-learn...</div>
+          <div style={{ color: '#64748B', padding: '20px 0' }}>Fitting KMeans model in scikit-learn...</div>
         ) : (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px' }}>
             {clustering?.segments.map((seg) => (
               <div
                 key={seg.cluster_id}
                 style={{
-                  background: 'rgba(255, 255, 255, 0.02)',
-                  border: '1px solid var(--border-subtle)',
-                  borderRadius: 'var(--radius-md)',
+                  background: '#FFFFFF',
+                  border: '1px solid #E2E8F0',
+                  borderRadius: '8px',
                   padding: '18px',
                   display: 'flex',
                   flexDirection: 'column',
                   gap: '8px',
+                  boxShadow: '0 1px 2px rgba(15, 23, 42, 0.04)',
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontWeight: 700, color: 'var(--aurora-cyan)' }}>
+                  <span style={{ fontWeight: 700, color: '#2563EB' }}>
                     Cluster {seg.cluster_id + 1}
                   </span>
                   <span
@@ -103,18 +104,20 @@ export const AnalyticsPage: React.FC<AnalyticsPageProps> = ({ summary }) => {
                       fontSize: '0.75rem',
                       padding: '2px 8px',
                       borderRadius: '999px',
-                      background: 'rgba(0, 242, 254, 0.1)',
-                      color: 'var(--aurora-cyan)',
+                      background: '#EFF6FF',
+                      color: '#2563EB',
+                      border: '1px solid #BFDBFE',
+                      fontWeight: 600,
                     }}
                   >
                     {seg.size} orders
                   </span>
                 </div>
-                <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginTop: 4 }}>
-                  Avg Order: <strong>R$ {seg.avg_payment_value.toFixed(2)}</strong>
+                <div style={{ fontSize: '0.84rem', color: '#475569', marginTop: 4 }}>
+                  Avg Order: <strong style={{ color: '#0F172A' }}>R$ {seg.avg_payment_value.toFixed(2)}</strong>
                 </div>
-                <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
-                  Avg Transit: <strong>{seg.avg_delivery_days} days</strong>
+                <div style={{ fontSize: '0.84rem', color: '#475569' }}>
+                  Avg Transit: <strong style={{ color: '#0F172A' }}>{seg.avg_delivery_days} days</strong>
                 </div>
               </div>
             ))}
@@ -125,17 +128,17 @@ export const AnalyticsPage: React.FC<AnalyticsPageProps> = ({ summary }) => {
       {/* Pearson Correlation Matrix */}
       <div className="glass-card">
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '18px' }}>
-          <Network size={18} color="var(--aurora-violet)" />
+          <Network size={18} color="#2563EB" />
           <div>
-            <h3 style={{ fontSize: '1.15rem' }}>Empirical Correlation Matrix</h3>
-            <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+            <h3 style={{ fontSize: '1.15rem', color: '#0F172A' }}>Empirical Correlation Matrix</h3>
+            <span style={{ fontSize: '0.8rem', color: '#64748B' }}>
               Pearson correlation coefficients calculated across numeric variables
             </span>
           </div>
         </div>
 
         {corrKeys.length === 0 ? (
-          <div style={{ color: 'var(--text-muted)' }}>No correlation data calculated.</div>
+          <div style={{ color: '#64748B' }}>No correlation data calculated.</div>
         ) : (
           <div className="data-table-container">
             <table className="data-table">
@@ -150,7 +153,7 @@ export const AnalyticsPage: React.FC<AnalyticsPageProps> = ({ summary }) => {
               <tbody>
                 {corrKeys.map((rowKey) => (
                   <tr key={rowKey}>
-                    <td style={{ fontWeight: 600, color: 'var(--aurora-blue)' }}>
+                    <td style={{ fontWeight: 600, color: '#2563EB' }}>
                       {rowKey.replace(/_/g, ' ')}
                     </td>
                     {corrKeys.map((colKey) => {
@@ -163,10 +166,10 @@ export const AnalyticsPage: React.FC<AnalyticsPageProps> = ({ summary }) => {
                             fontFamily: 'var(--font-mono)',
                             color:
                               val === 1
-                                ? 'var(--text-muted)'
+                                ? '#94A3B8'
                                 : isHigh
-                                ? 'var(--aurora-cyan)'
-                                : 'var(--text-primary)',
+                                ? '#2563EB'
+                                : '#0F172A',
                             fontWeight: isHigh ? 700 : 400,
                           }}
                         >
@@ -184,7 +187,7 @@ export const AnalyticsPage: React.FC<AnalyticsPageProps> = ({ summary }) => {
 
       {/* Descriptive Statistics Table */}
       <div className="glass-card">
-        <h3 style={{ fontSize: '1.15rem', marginBottom: '14px' }}>Numeric Variable Distribution Summary</h3>
+        <h3 style={{ fontSize: '1.15rem', marginBottom: '14px', color: '#0F172A' }}>Numeric Variable Distribution Summary</h3>
         <div className="data-table-container">
           <table className="data-table">
             <thead>
@@ -202,12 +205,12 @@ export const AnalyticsPage: React.FC<AnalyticsPageProps> = ({ summary }) => {
             <tbody>
               {Object.entries(summary?.numeric_summaries || {}).map(([key, stat]) => (
                 <tr key={key}>
-                  <td style={{ fontWeight: 600 }}>{key.replace(/_/g, ' ')}</td>
+                  <td style={{ fontWeight: 600, color: '#0F172A' }}>{key.replace(/_/g, ' ')}</td>
                   <td style={{ fontFamily: 'var(--font-mono)' }}>{stat.mean.toLocaleString()}</td>
                   <td style={{ fontFamily: 'var(--font-mono)' }}>{stat.std.toLocaleString()}</td>
                   <td style={{ fontFamily: 'var(--font-mono)' }}>{stat.min.toLocaleString()}</td>
                   <td style={{ fontFamily: 'var(--font-mono)' }}>{stat.q25.toLocaleString()}</td>
-                  <td style={{ fontFamily: 'var(--font-mono)', color: 'var(--aurora-cyan)', fontWeight: 600 }}>
+                  <td style={{ fontFamily: 'var(--font-mono)', color: '#2563EB', fontWeight: 700 }}>
                     {stat.median.toLocaleString()}
                   </td>
                   <td style={{ fontFamily: 'var(--font-mono)' }}>{stat.q75.toLocaleString()}</td>

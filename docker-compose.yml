@@ -13,7 +13,7 @@ services:
       - ./backend/.env
     volumes:
       - ./backend/data:/app/data
-      - aurora-db-data:/app
+      - ./backend/aurora.db:/app/aurora.db
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/health/ping"]
       interval: 15s
@@ -36,10 +36,6 @@ services:
         condition: service_healthy
     networks:
       - aurora-net
-
-volumes:
-  aurora-db-data:
-    driver: local
 
 networks:
   aurora-net:
