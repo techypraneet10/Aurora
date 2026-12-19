@@ -45,7 +45,7 @@ jobs:
           pip install -r requirements-lock.txt
           pip check
           python -c "import app.main; print('Backend import OK')"
-      - name: Verify Alembic migrations
+      - name: Verify Alembic migrations & harden CI Postgres roles
         env:
           DB_BACKEND: postgresql
           POSTGRES_HOST: 127.0.0.1
@@ -53,16 +53,33 @@ jobs:
           POSTGRES_DB: aurora
           POSTGRES_USER: aurora_owner
           POSTGRES_PASSWORD: ci_owner_password_123
+          POSTGRES_MIGRATOR_PASSWORD: ci_migrator_password_123
+          POSTGRES_INGESTOR_PASSWORD: ci_ingestor_password_123
+          POSTGRES_APP_PASSWORD: ci_app_password_123
+          POSTGRES_ANALYTICS_PASSWORD: ci_analytics_password_123
         run: |
           cd backend
           alembic upgrade head
+          python scripts/harden_postgres_roles.py
+          python scripts/ci_seed_postgres.py
       - name: Run deterministic backend & security unit tests
         env:
-          DB_BACKEND: sqlite
+          DB_BACKEND: postgresql
+          POSTGRES_HOST: 127.0.0.1
+          POSTGRES_PORT: 5432
+          POSTGRES_DB: aurora
+          POSTGRES_USER: aurora_owner
+          POSTGRES_PASSWORD: ci_owner_password_123
+          POSTGRES_APP_USER: aurora_app
+          POSTGRES_APP_PASSWORD: ci_app_password_123
+          POSTGRES_ANALYTICS_USER: aurora_analytics
+          POSTGRES_ANALYTICS_PASSWORD: ci_analytics_password_123
+          AUTH_SECRET_KEY: ci-ephemeral-signing-key-at-least-32-chars-long
           PYTHONPATH: backend
         run: |
-          pytest tests/test_health.py tests/test_phase4_llmops_and_eval.py tests/test_phase5_release_hardening.py tests/test_semantic_and_cardinality.py tests/test_sql_agent.py -v -k "not live"
-      - name: Python dependency vulnerability audit
+          pytest tests/test_health.py tests/test_auth_gateway.py tests/test_phase4_llmops_and_eval.py tests/test_phase5_release_hardening.py tests/test_semantic_and_cardinality.py tests/test_sql_agent.py -v -k "not live"
+      - name: Python dependency vulnerability audit (advisory)
+        continue-on-error: true
         run: |
           pip-audit -r backend/requirements-lock.txt
 

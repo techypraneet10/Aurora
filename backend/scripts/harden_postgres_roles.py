@@ -44,6 +44,10 @@ APP_METADATA_TABLES = [
     "investigation_traces",
     "benchmark_runs",
     "synthetic_tenant_orders",
+    "external_identities",
+    "auth_action_tokens",
+    "oauth_states",
+    "workspace_invitations",
 ]
 
 
