@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" role="img" aria-label="AURORA Evaluation and Engineering Validation Summary">
+  <rect width="920" height="420" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+  <text x="32" y="40" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="18" font-weight="700" fill="#101828">AURORA Evaluation &amp; Validation Results (Versioned Internal Benchmarks)</text>
+  <text x="32" y="62" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12.5" fill="#64748B">PostgreSQL 16.8 · 1,550,922 Olist records · 1 provider-quota failure in 100-case frozen run · Regression kept separate</text>
+
+  <!-- Bars -->
+  <g font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="600">
+    <!-- Row 1 -->
+    <text x="32" y="106" fill="#1E293B">Frozen Analytical Evaluation</text>
+    <rect x="280" y="92" width="460" height="18" rx="9" fill="#F1F5F9"/>
+    <rect x="280" y="92" width="455.4" height="18" rx="9" fill="#2563EB"/>
+    <text x="756" y="106" fill="#082B80">99 / 100 (99.0%)</text>
+
+    <!-- Row 2 -->
+    <text x="32" y="144" fill="#1E293B">Answerable Benchmark Cases</text>
+    <rect x="280" y="130" width="460" height="18" rx="9" fill="#F1F5F9"/>
+    <rect x="280" y="130" width="454.25" height="18" rx="9" fill="#2563EB"/>
+    <text x="756" y="144" fill="#082B80">79 / 80 (98.8%)</text>
+
+    <!-- Row 3 -->
+    <text x="32" y="182" fill="#1E293B">Multi-Step Investigations</text>
+    <rect x="280" y="168" width="460" height="18" rx="9" fill="#F1F5F9"/>
+    <rect x="280" y="168" width="460" height="18" rx="9" fill="#16A34A"/>
+    <text x="756" y="182" fill="#166534">25 / 25 (100%)</text>
+
+    <!-- Row 4 -->
+    <text x="32" y="220" fill="#1E293B">Clarification Handling</text>
+    <rect x="280" y="206" width="460" height="18" rx="9" fill="#F1F5F9"/>
+    <rect x="280" y="206" width="460" height="18" rx="9" fill="#16A34A"/>
+    <text x="756" y="220" fill="#166534">10 / 10 (100%)</text>
+
+    <!-- Row 5 -->
+    <text x="32" y="258" fill="#1E293B">Safety &amp; Authorization</text>
+    <rect x="280" y="244" width="460" height="18" rx="9" fill="#F1F5F9"/>
+    <rect x="280" y="244" width="460" height="18" rx="9" fill="#16A34A"/>
+    <text x="756" y="258" fill="#166534">10 / 10 (100%)</text>
+
+    <!-- Row 6 -->
+    <text x="32" y="296" fill="#1E293B">Regression Suite (Inspected)</text>
+    <rect x="280" y="282" width="460" height="18" rx="9" fill="#F1F5F9"/>
+    <rect x="280" y="282" width="460" height="18" rx="9" fill="#082B80"/>
+    <text x="756" y="296" fill="#082B80">50 / 50 (100%)</text>
+
+    <!-- Row 7 -->
+    <text x="32" y="334" fill="#1E293B">Backend Automated Tests</text>
+    <rect x="280" y="320" width="460" height="18" rx="9" fill="#F1F5F9"/>
+    <rect x="280" y="320" width="460" height="18" rx="9" fill="#082B80"/>
+    <text x="756" y="334" fill="#082B80">105 / 105 (100%)</text>
+  </g>
+
+  <!-- Latency Cards -->
+  <rect x="32" y="362" width="275" height="40" rx="8" fill="#EFF6FF" stroke="#BFDBFE"/>
+  <text x="48" y="387" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="600" fill="#1E3A8A">Frozen Benchmark P50: 505.81 ms</text>
+
+  <rect x="322" y="362" width="275" height="40" rx="8" fill="#EFF6FF" stroke="#BFDBFE"/>
+  <text x="338" y="387" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="600" fill="#1E3A8A">Frozen Benchmark P95: 1,492.78 ms</text>
+
+  <rect x="612" y="362" width="276" height="40" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="628" y="387" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="600" fill="#334155">Dataset: 1,550,922 rows · 9 tables</text>
+</svg>

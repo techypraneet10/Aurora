@@ -1,0 +1,75 @@
+services:
+  postgres:
+    image: postgres:16.8-alpine
+    container_name: aurora-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-aurora}
+      POSTGRES_USER: ${POSTGRES_USER:-aurora_owner}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-aurora_owner_dev}
+      POSTGRES_INGESTOR_USER: ${POSTGRES_INGESTOR_USER:-aurora_ingestor}
+      POSTGRES_INGESTOR_PASSWORD: ${POSTGRES_INGESTOR_PASSWORD:-aurora_ingestor_dev}
+      POSTGRES_ANALYTICS_USER: ${POSTGRES_ANALYTICS_USER:-aurora_analytics}
+      POSTGRES_ANALYTICS_PASSWORD: ${POSTGRES_ANALYTICS_PASSWORD:-aurora_analytics_dev}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - aurora_pg_data:/var/lib/postgresql/data
+      - ./backend/docker/postgres:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-aurora_owner} -d ${POSTGRES_DB:-aurora}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - aurora-net
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: aurora-backend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8000:8000"
+    env_file:
+      - ./backend/.env
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./backend/data:/app/data
+      - ./backend/aurora.db:/app/aurora.db
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/health/ping"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - aurora-net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: aurora-frontend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - aurora-net
+
+volumes:
+  aurora_pg_data:
+
+networks:
+  aurora-net:
+    driver: bridge

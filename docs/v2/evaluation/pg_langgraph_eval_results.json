@@ -1,0 +1,261 @@
+{
+  "evaluated_at_utc": "2026-12-16T18:37:00.275447+00:00",
+  "active_dialect": "postgresql",
+  "gemini_model": "gemini-3.5-flash-lite",
+  "results": [
+    {
+      "id": "PG-Q1",
+      "question": "How many orders are in the dataset?",
+      "http_status": 200,
+      "workflow_status": "completed",
+      "generated_sql": "SELECT COUNT(*) AS total_orders\nFROM orders",
+      "validation_passed": true,
+      "validation_error": null,
+      "execution_ok": true,
+      "gemini_used": true,
+      "actual_row_count": 1,
+      "actual_preview": [
+        {
+          "total_orders": 99441
+        }
+      ],
+      "reference_row_count": 1,
+      "reference_preview": [
+        {
+          "total_orders": 99441
+        }
+      ],
+      "duration_ms": 9666.66,
+      "direct_answer": "There are exactly 99,441 orders recorded in the Olist e-commerce dataset with complete data and zero null values."
+    },
+    {
+      "id": "PG-Q2",
+      "question": "What is the total merchandise revenue?",
+      "http_status": 200,
+      "workflow_status": "completed",
+      "generated_sql": "SELECT \n    ROUND(SUM(oi.price)::numeric, 2) AS total_merchandise_revenue\nFROM \n    order_items oi",
+      "validation_passed": true,
+      "validation_error": null,
+      "execution_ok": true,
+      "gemini_used": true,
+      "actual_row_count": 1,
+      "actual_preview": [
+        {
+          "total_merchandise_revenue": 13591643.7
+        }
+      ],
+      "reference_row_count": 1,
+      "reference_preview": [
+        {
+          "total_merchandise_revenue": 13591643.7
+        }
+      ],
+      "duration_ms": 8272.63,
+      "direct_answer": "The total merchandise revenue generated across the Olist platform is R$ 13,591,643.70, derived strictly from the sum of item prices in the order items table."
+    },
+    {
+      "id": "PG-Q3",
+      "question": "What is the total payment volume?",
+      "http_status": 200,
+      "workflow_status": "completed",
+      "generated_sql": "SELECT ROUND(SUM(payment_value)::numeric, 2) AS total_payment_volume\nFROM order_payments",
+      "validation_passed": true,
+      "validation_error": null,
+      "execution_ok": true,
+      "gemini_used": true,
+      "actual_row_count": 1,
+      "actual_preview": [
+        {
+          "total_payment_volume": 16008872.12
+        }
+      ],
+      "reference_row_count": 1,
+      "reference_preview": [
+        {
+          "total_payment_volume": 16008872.12
+        }
+      ],
+      "duration_ms": 4936.83,
+      "direct_answer": "Analysis based on 1 records retrieved for: 'What is the total payment volume?'."
+    },
+    {
+      "id": "PG-Q4",
+      "question": "Which five customer states generate the highest merchandise revenue?",
+      "http_status": 200,
+      "workflow_status": "completed",
+      "generated_sql": "SELECT \n    c.customer_state,\n    ROUND(SUM(oi.price)::numeric, 2) AS merchandise_revenue\nFROM orders o\nJOIN customers c ON o.customer_id = c.customer_id\nJOIN order_items oi ON o.order_id = oi.order_id\nGROUP BY c.customer_state\nORDER BY merchandise_revenue DESC\nLIMIT 5",
+      "validation_passed": true,
+      "validation_error": null,
+      "execution_ok": true,
+      "gemini_used": true,
+      "actual_row_count": 5,
+      "actual_preview": [
+        {
+          "customer_state": "SP",
+          "merchandise_revenue": 5202955.05
+        },
+        {
+          "customer_state": "RJ",
+          "merchandise_revenue": 1824092.67
+        },
+        {
+          "customer_state": "MG",
+          "merchandise_revenue": 1585308.03
+        }
+      ],
+      "reference_row_count": 5,
+      "reference_preview": [
+        {
+          "customer_state": "SP",
+          "merchandise_revenue": 5202955.05
+        },
+        {
+          "customer_state": "RJ",
+          "merchandise_revenue": 1824092.67
+        },
+        {
+          "customer_state": "MG",
+          "merchandise_revenue": 1585308.03
+        }
+      ],
+      "duration_ms": 12209.52,
+      "direct_answer": "The five customer states generating the highest merchandise revenue are S\u00e3o Paulo (SP) with R$ 5,202,955.05, Rio de Janeiro (RJ) with R$ 1,824,092.67, Minas Gerais (MG) with R$ 1,585,308.03, Rio Grande do Sul (RS) with R$ 750,304.02, and Paran\u00e1 (PR) with R$ 683,083.76."
+    },
+    {
+      "id": "PG-Q5",
+      "question": "Which product categories generate the highest revenue?",
+      "http_status": 200,
+      "workflow_status": "completed",
+      "generated_sql": "SELECT \n    COALESCE(t.product_category_name_english, p.product_category_name, 'Unknown') AS product_category,\n    ROUND(SUM(oi.price)::numeric, 2) AS merchandise_revenue\nFROM order_items oi\nJOIN products p ON oi.product_id = p.product_id\nLEFT JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name\nGROUP BY COALESCE(t.product_category_name_english, p.product_category_name, 'Unknown')\nORDER BY merchandise_revenue DESC\nLIMIT 10",
+      "validation_passed": true,
+      "validation_error": null,
+      "execution_ok": true,
+      "gemini_used": true,
+      "actual_row_count": 10,
+      "actual_preview": [
+        {
+          "product_category": "health_beauty",
+          "merchandise_revenue": 1258681.34
+        },
+        {
+          "product_category": "watches_gifts",
+          "merchandise_revenue": 1205005.68
+        },
+        {
+          "product_category": "bed_bath_table",
+          "merchandise_revenue": 1036988.68
+        }
+      ],
+      "reference_row_count": 10,
+      "reference_preview": [
+        {
+          "product_category": "health_beauty",
+          "merchandise_revenue": 1258681.34
+        },
+        {
+          "product_category": "watches_gifts",
+          "merchandise_revenue": 1205005.68
+        },
+        {
+          "product_category": "bed_bath_table",
+          "merchandise_revenue": 1036988.68
+        }
+      ],
+      "duration_ms": 9312.08,
+      "direct_answer": "The product category generating the highest merchandise revenue is health_beauty with R$ 1,258,681.34, closely followed by watches_gifts with R$ 1,205,005.68."
+    },
+    {
+      "id": "PG-Q6",
+      "question": "What is the average delivery duration?",
+      "http_status": 200,
+      "workflow_status": "completed",
+      "generated_sql": "SELECT \n    ROUND(AVG(EXTRACT(EPOCH FROM (order_delivered_customer_date - order_purchase_timestamp)) / 86400.0)::numeric, 2) AS average_delivery_duration_days\nFROM \n    orders\nWHERE \n    order_delivered_customer_date IS NOT NULL \n    AND order_purchase_timestamp IS NOT NULL\n    AND order_status = 'delivered'",
+      "validation_passed": true,
+      "validation_error": null,
+      "execution_ok": true,
+      "gemini_used": true,
+      "actual_row_count": 1,
+      "actual_preview": [
+        {
+          "average_delivery_duration_days": 12.56
+        }
+      ],
+      "reference_row_count": 1,
+      "reference_preview": [
+        {
+          "avg_delivery_days": 12.56
+        }
+      ],
+      "duration_ms": 3869.87,
+      "direct_answer": "The average delivery duration for successfully delivered orders across the Olist platform is 12.56 days, measured from the time of purchase to the actual customer delivery date."
+    },
+    {
+      "id": "PG-Q7",
+      "question": "What percentage of orders were canceled?",
+      "http_status": 200,
+      "workflow_status": "completed",
+      "generated_sql": "SELECT \n    ROUND((100.0 * SUM(CASE WHEN order_status = 'canceled' THEN 1 ELSE 0 END) / COUNT(*))::numeric, 4) AS cancellation_rate\nFROM orders",
+      "validation_passed": true,
+      "validation_error": null,
+      "execution_ok": true,
+      "gemini_used": true,
+      "actual_row_count": 1,
+      "actual_preview": [
+        {
+          "cancellation_rate": 0.6285
+        }
+      ],
+      "reference_row_count": 1,
+      "reference_preview": [
+        {
+          "cancellation_rate_pct": 0.6285
+        }
+      ],
+      "duration_ms": 3901.31,
+      "direct_answer": "A total of 0.6285% of orders on the Olist E-commerce platform were canceled, representing an exceptionally low overall platform cancellation rate."
+    },
+    {
+      "id": "PG-Q8",
+      "question": "Show monthly order counts across the historical dataset.",
+      "http_status": 200,
+      "workflow_status": "completed",
+      "generated_sql": "SELECT \n    TO_CHAR(DATE_TRUNC('month', order_purchase_timestamp), 'YYYY-MM') AS order_month,\n    COUNT(order_id) AS total_orders\nFROM \n    orders\nGROUP BY \n    DATE_TRUNC('month', order_purchase_timestamp)\nORDER BY \n    order_month ASC",
+      "validation_passed": true,
+      "validation_error": null,
+      "execution_ok": true,
+      "gemini_used": true,
+      "actual_row_count": 25,
+      "actual_preview": [
+        {
+          "order_month": "2016-09",
+          "total_orders": 4
+        },
+        {
+          "order_month": "2016-10",
+          "total_orders": 324
+        },
+        {
+          "order_month": "2016-12",
+          "total_orders": 1
+        }
+      ],
+      "reference_row_count": 25,
+      "reference_preview": [
+        {
+          "order_month": "2016-09",
+          "order_count": 4
+        },
+        {
+          "order_month": "2016-10",
+          "order_count": 324
+        },
+        {
+          "order_month": "2016-12",
+          "order_count": 1
+        }
+      ],
+      "duration_ms": 10057.15,
+      "direct_answer": "Across the historical dataset spanning 25 months, Olist recorded a total of 99,441 orders with a mean of 3,977.64 orders per month. Order volumes peaked in November 2017 with 7,544 orders."
+    }
+  ]
+}

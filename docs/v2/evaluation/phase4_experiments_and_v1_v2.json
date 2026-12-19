@@ -1,0 +1,246 @@
+{
+  "executed_at_utc": "2026-12-17T04:59:20.093959+00:00",
+  "experiment_a_schema_context": {
+    "hypothesis": "Focused semantic catalog context reduces prompt characters/tokens vs full raw schema.",
+    "full_schema_chars": 59929,
+    "avg_focused_context_chars": 2315.0,
+    "reduction_pct": 96.14
+  },
+  "experiment_e_pg_query_plans": {
+    "dev_02_merchandise_revenue": {
+      "planning_time_ms": 4.556,
+      "execution_time_ms": 636.423
+    },
+    "dev_06_top_5_states": {
+      "planning_time_ms": 21.985,
+      "execution_time_ms": 1140.059
+    },
+    "dev_12_q1_q2_totals": {
+      "planning_time_ms": 5.249,
+      "execution_time_ms": 141.504
+    }
+  },
+  "experiment_f_caching": {
+    "case_id": "dev_01",
+    "cold_ms": 4676.15,
+    "warm_repetitions_ms": [
+      882.22,
+      2001.73,
+      1481.35
+    ],
+    "warm_mean_ms": 1455.1
+  },
+  "v1_vs_v2_comparison": [
+    {
+      "case_id": "dev_01",
+      "question": "How many total orders exist in the Olist dataset?",
+      "v1_status": "success",
+      "v1_latency_ms": 4656.18,
+      "v1_records": [
+        {
+          "total_orders": 99441
+        }
+      ],
+      "v2_passed": true,
+      "v2_latency_ms": 2882.53,
+      "v2_tokens": 1240
+    },
+    {
+      "case_id": "dev_02",
+      "question": "What is the total merchandise revenue across all orders?",
+      "v1_status": "success",
+      "v1_latency_ms": 3548.43,
+      "v1_records": [
+        {
+          "total_merchandise_revenue": 13591643.7
+        }
+      ],
+      "v2_passed": true,
+      "v2_latency_ms": 3334.51,
+      "v2_tokens": 1325
+    },
+    {
+      "case_id": "dev_03",
+      "question": "What is the total freight value charged across all order items?",
+      "v1_status": "success",
+      "v1_latency_ms": 3529.17,
+      "v1_records": [
+        {
+          "total_freight_value": 2251909.54
+        }
+      ],
+      "v2_passed": true,
+      "v2_latency_ms": 4164.13,
+      "v2_tokens": 1336
+    },
+    {
+      "case_id": "dev_04",
+      "question": "What is the gross payment volume received?",
+      "v1_status": "success",
+      "v1_latency_ms": 4373.83,
+      "v1_records": [
+        {
+          "gross_payment_volume": 16008872.12
+        }
+      ],
+      "v2_passed": true,
+      "v2_latency_ms": 3726.59,
+      "v2_tokens": 1296
+    },
+    {
+      "case_id": "dev_05",
+      "question": "What is the average customer review score?",
+      "v1_status": "success",
+      "v1_latency_ms": 3327.23,
+      "v1_records": [
+        {
+          "average_customer_review_score": 4.0864
+        }
+      ],
+      "v2_passed": true,
+      "v2_latency_ms": 4040.76,
+      "v2_tokens": 1235
+    }
+  ],
+  "flagship_regression": {
+    "run_id": "run_9dbc64e6dce2",
+    "status": "completed",
+    "duration_ms": 905.07,
+    "previous_total": 2777422.51,
+    "current_total": 2858289.74,
+    "overall_change": 80867.23,
+    "reconciled": true,
+    "reconciliation_delta": 0.0,
+    "top_5_states": [
+      {
+        "group": "SP",
+        "absolute_change": 105815.03
+      },
+      {
+        "group": "MG",
+        "absolute_change": -21649.74
+      },
+      {
+        "group": "PR",
+        "absolute_change": 13860.64
+      },
+      {
+        "group": "PE",
+        "absolute_change": -8965.28
+      },
+      {
+        "group": "PA",
+        "absolute_change": -7803.34
+      }
+    ],
+    "evidence_count": 7,
+    "stage_telemetry": [
+      {
+        "stage_number": 1,
+        "stage_name": "intent_classifier",
+        "status": "completed",
+        "duration_ms": 0.13,
+        "decision_summary": "Classified intent='contribution_analysis', metrics=['merchandise_revenue'], dims=['customer_state', 'order_quarter'].",
+        "step_ids": [],
+        "retries": 0,
+        "fallback_used": false
+      },
+      {
+        "stage_number": 2,
+        "stage_name": "semantic_schema_discovery",
+        "status": "completed",
+        "duration_ms": 233.28,
+        "decision_summary": "Pinned dataset v1.0.0, catalog v2.0.0; tables=['orders', 'order_items', 'customers'].",
+        "step_ids": [],
+        "retries": 0,
+        "fallback_used": false
+      },
+      {
+        "stage_number": 3,
+        "stage_name": "investigation_planner",
+        "status": "completed",
+        "duration_ms": 0.13,
+        "decision_summary": "Built deterministic_template plan (3 step(s)).",
+        "step_ids": [
+          "step_1",
+          "step_2",
+          "step_3"
+        ],
+        "retries": 0,
+        "fallback_used": false
+      },
+      {
+        "stage_number": 4,
+        "stage_name": "sql_generation",
+        "status": "completed",
+        "duration_ms": 618.44,
+        "decision_summary": "Prepared SQL for 3 step(s); fallback_used=True.",
+        "step_ids": [
+          "step_1",
+          "step_2",
+          "step_3"
+        ],
+        "retries": 0,
+        "fallback_used": true
+      },
+      {
+        "stage_number": 5,
+        "stage_name": "deterministic_validation",
+        "status": "completed",
+        "duration_ms": 1.0,
+        "decision_summary": "SQLGlot + cardinality validation passed=True across 3 step(s).",
+        "step_ids": [
+          "step_1",
+          "step_2",
+          "step_3"
+        ],
+        "retries": 0,
+        "fallback_used": false
+      },
+      {
+        "stage_number": 6,
+        "stage_name": "secure_execution",
+        "status": "completed",
+        "duration_ms": 632.42,
+        "decision_summary": "Execution statuses: {'step_1': 'success', 'step_2': 'success', 'step_3': 'success'}",
+        "step_ids": [
+          "step_1",
+          "step_2",
+          "step_3"
+        ],
+        "retries": 0,
+        "fallback_used": false
+      },
+      {
+        "stage_number": 7,
+        "stage_name": "deterministic_statistics",
+        "status": "completed",
+        "duration_ms": 32.18,
+        "decision_summary": "Computed deterministic statistics (reconciled=True).",
+        "step_ids": [],
+        "retries": 0,
+        "fallback_used": false
+      },
+      {
+        "stage_number": 8,
+        "stage_name": "evidence_and_insights",
+        "status": "completed",
+        "duration_ms": 0.51,
+        "decision_summary": "Linked 7 evidence record(s); rejected 0 unverified claim(s).",
+        "step_ids": [],
+        "retries": 0,
+        "fallback_used": false
+      },
+      {
+        "stage_number": 9,
+        "stage_name": "investigation_reporter",
+        "status": "completed",
+        "duration_ms": 0.15,
+        "decision_summary": "Assembled final investigation report with status='completed'.",
+        "step_ids": [],
+        "retries": 0,
+        "fallback_used": false
+      }
+    ]
+  }
+}

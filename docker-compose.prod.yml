@@ -1,0 +1,197 @@
+services:
+  postgres:
+    image: postgres:16.8-alpine
+    container_name: aurora-postgres-staging
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-aurora}
+      POSTGRES_USER: ${POSTGRES_USER:-aurora_owner}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+    volumes:
+      - aurora_pg_staging_data:/var/lib/postgresql/data
+    networks:
+      - aurora_private
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 2048M
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-aurora_owner} -d ${POSTGRES_DB:-aurora}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  migrate:
+    image: aurora-backend:rc2
+    build:
+      context: ./backend
+    container_name: aurora-migrate-staging
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_BACKEND: postgresql
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB:-aurora}
+      POSTGRES_USER: ${POSTGRES_USER:-aurora_owner}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+    command: ["alembic", "upgrade", "head"]
+    networks:
+      - aurora_private
+    restart: "no"
+
+  role_init:
+    image: aurora-backend:rc2
+    build:
+      context: ./backend
+    container_name: aurora-role-init-staging
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      DB_BACKEND: postgresql
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB:-aurora}
+      POSTGRES_USER: ${POSTGRES_USER:-aurora_owner}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      POSTGRES_MIGRATOR_PASSWORD: ${POSTGRES_MIGRATOR_PASSWORD:?POSTGRES_MIGRATOR_PASSWORD is required}
+      POSTGRES_INGESTOR_PASSWORD: ${POSTGRES_INGESTOR_PASSWORD:?POSTGRES_INGESTOR_PASSWORD is required}
+      POSTGRES_APP_PASSWORD: ${POSTGRES_APP_PASSWORD:?POSTGRES_APP_PASSWORD is required}
+      POSTGRES_ANALYTICS_PASSWORD: ${POSTGRES_ANALYTICS_PASSWORD:?POSTGRES_ANALYTICS_PASSWORD is required}
+    command: ["python", "scripts/harden_postgres_roles.py"]
+    networks:
+      - aurora_private
+    restart: "no"
+
+  ingest:
+    image: aurora-backend:rc2
+    build:
+      context: ./backend
+    container_name: aurora-ingest-staging
+    profiles: ["ingest"]
+    depends_on:
+      role_init:
+        condition: service_completed_successfully
+    environment:
+      DB_BACKEND: postgresql
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB:-aurora}
+      POSTGRES_INGESTOR_USER: ${POSTGRES_INGESTOR_USER:-aurora_ingestor}
+      POSTGRES_INGESTOR_PASSWORD: ${POSTGRES_INGESTOR_PASSWORD:?POSTGRES_INGESTOR_PASSWORD is required}
+      POSTGRES_ANALYTICS_USER: ${POSTGRES_ANALYTICS_USER:-aurora_analytics}
+      POSTGRES_ANALYTICS_PASSWORD: ${POSTGRES_ANALYTICS_PASSWORD:?POSTGRES_ANALYTICS_PASSWORD is required}
+      AURORA_SQLITE_PATH: /data/aurora.db
+      AURORA_MANIFEST_PATH: /docs/v2/DATASET_MANIFEST.json
+      AURORA_DATA_DIR: /data/olist
+      AURORA_REF_SQL_DIR: /docs/v2/reference_sql
+    volumes:
+      - ${AURORA_SQLITE_HOST_PATH:-./backend/aurora.db}:/data/aurora.db:ro
+      - ./docs/v2:/docs/v2:ro
+      - ${AURORA_OLIST_HOST_DIR:-./backend/data/olist}:/data/olist:ro
+    command:
+      - sh
+      - -c
+      - "python scripts/migrate_sqlite_to_postgres.py && python scripts/reconcile_sqlite_postgres.py"
+    networks:
+      - aurora_private
+    restart: "no"
+
+  backend:
+    image: aurora-backend:rc2
+    build:
+      context: ./backend
+    container_name: aurora-backend-staging
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      role_init:
+        condition: service_completed_successfully
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT:-staging}
+      DEBUG: "false"
+      DB_BACKEND: postgresql
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB:-aurora}
+      POSTGRES_APP_USER: ${POSTGRES_APP_USER:-aurora_app}
+      POSTGRES_APP_PASSWORD: ${POSTGRES_APP_PASSWORD:?POSTGRES_APP_PASSWORD is required}
+      POSTGRES_ANALYTICS_USER: ${POSTGRES_ANALYTICS_USER:-aurora_analytics}
+      POSTGRES_ANALYTICS_PASSWORD: ${POSTGRES_ANALYTICS_PASSWORD:?POSTGRES_ANALYTICS_PASSWORD is required}
+      AUTH_SECRET_KEY: ${AUTH_SECRET_KEY:?AUTH_SECRET_KEY is required}
+      AUTH_ALLOW_PUBLIC_REGISTRATION: ${AUTH_ALLOW_PUBLIC_REGISTRATION:-false}
+      AUTH_ALLOW_SELF_SERVICE_WORKSPACE: ${AUTH_ALLOW_SELF_SERVICE_WORKSPACE:-false}
+      AUTH_FRONTEND_BASE_URL: ${AUTH_FRONTEND_BASE_URL:-http://localhost:8080}
+      RATE_LIMIT_LOGIN_PER_MIN: ${RATE_LIMIT_LOGIN_PER_MIN:-10}
+      RATE_LIMIT_REGISTER_PER_MIN: ${RATE_LIMIT_REGISTER_PER_MIN:-5}
+      RATE_LIMIT_RECOVERY_PER_MIN: ${RATE_LIMIT_RECOVERY_PER_MIN:-5}
+      RATE_LIMIT_OAUTH_PER_MIN: ${RATE_LIMIT_OAUTH_PER_MIN:-20}
+      RATE_LIMIT_INVITATIONS_PER_MIN: ${RATE_LIMIT_INVITATIONS_PER_MIN:-20}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM_EMAIL: ${SMTP_FROM_EMAIL:-no-reply@aurora.local}
+      SMTP_USE_TLS: ${SMTP_USE_TLS:-true}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-http://localhost:8080/api/v1/auth/oauth/google/callback}
+      APPLE_SERVICES_ID: ${APPLE_SERVICES_ID:-}
+      APPLE_TEAM_ID: ${APPLE_TEAM_ID:-}
+      APPLE_KEY_ID: ${APPLE_KEY_ID:-}
+      APPLE_PRIVATE_KEY_PEM: ${APPLE_PRIVATE_KEY_PEM:-}
+      APPLE_REDIRECT_URI: ${APPLE_REDIRECT_URI:-http://localhost:8080/api/v1/auth/oauth/apple/callback}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:?GEMINI_API_KEY is required}
+      GEMINI_MIN_REQUEST_INTERVAL_S: ${GEMINI_MIN_REQUEST_INTERVAL_S:-4.3}
+      GEMINI_MAX_CONCURRENCY: ${GEMINI_MAX_CONCURRENCY:-1}
+      LANGFUSE_ENABLED: ${LANGFUSE_ENABLED:-false}
+      BACKEND_CORS_ORIGINS: ${BACKEND_CORS_ORIGINS:-http://localhost:8080}
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.5"
+          memory: 1536M
+    networks:
+      - aurora_private
+    expose:
+      - "8000"
+
+  frontend:
+    image: aurora-frontend:rc2
+    build:
+      context: ./frontend
+    container_name: aurora-frontend-staging
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "${HTTP_PORT:-8080}:80"
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 256M
+    networks:
+      - aurora_private
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:80/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  aurora_pg_staging_data:
+
+networks:
+  aurora_private:
+    driver: bridge

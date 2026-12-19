@@ -1,0 +1,106 @@
+name: AURORA V2 CI
+
+on:
+  push:
+    branches: [main, feature/aurora-v2]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      run_live_ai:
+        description: "Run live Gemini-dependent tests (requires GEMINI_API_KEY secret)"
+        required: false
+        default: "false"
+
+permissions:
+  contents: read
+
+jobs:
+  backend-and-postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16.8-alpine
+        env:
+          POSTGRES_DB: aurora
+          POSTGRES_USER: aurora_owner
+          POSTGRES_PASSWORD: ci_owner_password_123
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U aurora_owner -d aurora"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install locked backend dependencies
+        run: |
+          cd backend
+          pip install --upgrade pip
+          pip install -r requirements-lock.txt
+          pip check
+          python -c "import app.main; print('Backend import OK')"
+      - name: Verify Alembic migrations
+        env:
+          DB_BACKEND: postgresql
+          POSTGRES_HOST: 127.0.0.1
+          POSTGRES_PORT: 5432
+          POSTGRES_DB: aurora
+          POSTGRES_USER: aurora_owner
+          POSTGRES_PASSWORD: ci_owner_password_123
+        run: |
+          cd backend
+          alembic upgrade head
+      - name: Run deterministic backend & security unit tests
+        env:
+          DB_BACKEND: sqlite
+          PYTHONPATH: backend
+        run: |
+          pytest tests/test_health.py tests/test_phase4_llmops_and_eval.py tests/test_phase5_release_hardening.py tests/test_semantic_and_cardinality.py tests/test_sql_agent.py -v -k "not live"
+      - name: Python dependency vulnerability audit
+        run: |
+          pip-audit -r backend/requirements-lock.txt
+
+  frontend-build-and-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install, build, and audit frontend
+        run: |
+          cd frontend
+          npm ci
+          npm run build
+          npm audit --omit=dev
+
+  docker-build-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build backend & frontend Docker images
+        run: |
+          docker build -t aurora-backend:ci ./backend
+          docker build -t aurora-frontend:ci ./frontend
+
+  live-ai-eval:
+    if: github.event_name == 'workflow_dispatch' && inputs.run_live_ai == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run live Gemini regression checks
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PYTHONPATH: backend
+        run: |
+          pip install -r backend/requirements-lock.txt
+          pytest tests/test_phase2_investigations.py -v

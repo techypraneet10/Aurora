@@ -1,0 +1,155 @@
+{
+  "workload_size": 10,
+  "deterministic_routed": 6,
+  "deterministic_routing_rate": 0.6,
+  "gemini_calls_total": 3,
+  "gemini_calls_avoided": 6,
+  "cold_single_step_avg_ms": 2200.46,
+  "warm_single_step_avg_ms": 0.09,
+  "warm_cache_hits": 9,
+  "warm_cache_hit_rate": 1.0,
+  "global_cache_stats": {
+    "entries": 10,
+    "max_entries": 128,
+    "ttl_seconds": 300,
+    "hits": 9,
+    "misses": 10
+  },
+  "security_checks": {
+    "cross_workspace_cache_hit_blocked": true,
+    "ttl_hit_before_expiry": true,
+    "ttl_wrong_workspace_blocked": true,
+    "ttl_expired_after_1s": true,
+    "workspace_invalidation_removed": 1,
+    "workspace_invalidation_verified": true
+  },
+  "cold_runs": [
+    {
+      "question": "What is the total merchandise revenue in 2018-Q1?",
+      "status": "success",
+      "sql_source": "deterministic_compiled",
+      "deterministic": true,
+      "gemini_calls": 0,
+      "cold_latency_ms": 141.12
+    },
+    {
+      "question": "What is the total merchandise revenue in Bahia (BA) in 2018-Q1?",
+      "status": "success",
+      "sql_source": "deterministic_compiled",
+      "deterministic": true,
+      "gemini_calls": 0,
+      "cold_latency_ms": 127.3
+    },
+    {
+      "question": "What is the total merchandise revenue and order count for computers_accessories in 2018-Q1?",
+      "status": "success",
+      "sql_source": "deterministic_compiled",
+      "deterministic": true,
+      "gemini_calls": 0,
+      "cold_latency_ms": 274.18
+    },
+    {
+      "question": "What is the total freight value in 2018-Q2?",
+      "status": "success",
+      "sql_source": "deterministic_compiled",
+      "deterministic": true,
+      "gemini_calls": 0,
+      "cold_latency_ms": 127.2
+    },
+    {
+      "question": "What is the total payment volume in 2018-Q1?",
+      "status": "success",
+      "sql_source": "deterministic_compiled",
+      "deterministic": true,
+      "gemini_calls": 0,
+      "cold_latency_ms": 234.98
+    },
+    {
+      "question": "How many total orders are there in 2017-Q4?",
+      "status": "success",
+      "sql_source": "deterministic_compiled",
+      "deterministic": true,
+      "gemini_calls": 0,
+      "cold_latency_ms": 46.2
+    },
+    {
+      "question": "What is the average customer review score?",
+      "status": "success",
+      "sql_source": "gemini_generated",
+      "deterministic": false,
+      "gemini_calls": 1,
+      "cold_latency_ms": 7194.46
+    },
+    {
+      "question": "What is the overall order cancellation rate?",
+      "status": "success",
+      "sql_source": "gemini_generated",
+      "deterministic": false,
+      "gemini_calls": 1,
+      "cold_latency_ms": 7429.77
+    },
+    {
+      "question": "What is the total merchandise revenue by customer state in 2018-Q1?",
+      "status": "success",
+      "sql_source": "gemini_corrected",
+      "deterministic": false,
+      "gemini_calls": 1,
+      "cold_latency_ms": 4228.97
+    },
+    {
+      "question": "Why did merchandise revenue change between 2018-Q1 and 2018-Q2?",
+      "status": "unknown",
+      "sql_source": "llm",
+      "deterministic": false,
+      "gemini_calls": 0,
+      "cold_latency_ms": 20686.88
+    }
+  ],
+  "warm_runs": [
+    {
+      "question": "What is the total merchandise revenue in 2018-Q1?",
+      "cache_hit": true,
+      "warm_latency_ms": 0.38
+    },
+    {
+      "question": "What is the total merchandise revenue in Bahia (BA) in 2018-Q1?",
+      "cache_hit": true,
+      "warm_latency_ms": 0.12
+    },
+    {
+      "question": "What is the total merchandise revenue and order count for computers_accessories in 2018-Q1?",
+      "cache_hit": true,
+      "warm_latency_ms": 0.07
+    },
+    {
+      "question": "What is the total freight value in 2018-Q2?",
+      "cache_hit": true,
+      "warm_latency_ms": 0.07
+    },
+    {
+      "question": "What is the total payment volume in 2018-Q1?",
+      "cache_hit": true,
+      "warm_latency_ms": 0.04
+    },
+    {
+      "question": "How many total orders are there in 2017-Q4?",
+      "cache_hit": true,
+      "warm_latency_ms": 0.03
+    },
+    {
+      "question": "What is the average customer review score?",
+      "cache_hit": true,
+      "warm_latency_ms": 0.04
+    },
+    {
+      "question": "What is the overall order cancellation rate?",
+      "cache_hit": true,
+      "warm_latency_ms": 0.03
+    },
+    {
+      "question": "What is the total merchandise revenue by customer state in 2018-Q1?",
+      "cache_hit": true,
+      "warm_latency_ms": 0.03
+    }
+  ]
+}

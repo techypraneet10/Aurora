@@ -1,0 +1,43 @@
+# AURORA Backend Dependencies
+# Python 3.11 Compatible
+
+# Core API & ASGI Framework
+fastapi>=0.110.0
+uvicorn[standard]>=0.28.0
+pydantic>=2.6.0
+pydantic-settings>=2.2.0
+
+# Database & Async ORM
+sqlalchemy[asyncio]>=2.0.28
+greenlet>=3.0.0
+aiosqlite>=0.20.0
+psycopg[binary]>=3.2.0
+asyncpg>=0.29.0
+alembic>=1.13.0
+
+# Data Science & Business Intelligence Analytics
+pandas>=2.2.0
+numpy>=1.26.0
+scikit-learn>=1.4.0
+plotly>=5.19.0
+
+# Agentic Framework & Real Gemini API SDK
+langgraph>=0.0.28
+google-genai>=1.0.0
+python-dotenv>=1.0.1
+sqlglot>=20.0.0
+
+# Security, Authentication & Official MCP SDK (AURORA V2 Phase 3)
+mcp>=2.3.0,<3.0.0
+argon2-cffi>=25.1.0
+PyJWT>=2.15.1
+
+# LLMOps, Langfuse Observability & Dependency Audit (AURORA V2 Phase 4)
+langfuse>=2.50.0,<4.0.0
+pip-audit>=2.7.0
+
+# Utilities, HTTP Client & Testing
+reportlab>=4.0.0
+httpx>=0.27.0
+pytest>=8.0.0
+pytest-asyncio>=0.23.0

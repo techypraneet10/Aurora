@@ -1,0 +1,406 @@
+{
+  "total_orders": [
+    {
+      "total_orders": 99441
+    }
+  ],
+  "total_merchandise_sales": [
+    {
+      "total_merchandise_sales": 13591643.7
+    }
+  ],
+  "total_freight_value": [
+    {
+      "total_freight_value": 2251909.54
+    }
+  ],
+  "total_payment_value": [
+    {
+      "total_payment_value": 16008872.12
+    }
+  ],
+  "average_order_payment": [
+    {
+      "paid_orders": 99440,
+      "average_order_payment": 160.99
+    }
+  ],
+  "average_customer_review_score": [
+    {
+      "total_reviews": 99224,
+      "average_review_score": 4.0864
+    }
+  ],
+  "average_delivery_duration": [
+    {
+      "delivered_with_timestamps": 96470,
+      "average_delivery_days": 12.56
+    }
+  ],
+  "cancellation_rate": [
+    {
+      "total_orders": 99441,
+      "canceled_orders": 625,
+      "cancellation_rate_pct": 0.6285
+    }
+  ],
+  "revenue_by_product_category": [
+    {
+      "product_category": "health_beauty",
+      "order_count": 8836,
+      "item_count": 9670,
+      "merchandise_sales": 1258681.34,
+      "freight_value": 182566.73
+    },
+    {
+      "product_category": "watches_gifts",
+      "order_count": 5624,
+      "item_count": 5991,
+      "merchandise_sales": 1205005.68,
+      "freight_value": 100535.93
+    },
+    {
+      "product_category": "bed_bath_table",
+      "order_count": 9417,
+      "item_count": 11115,
+      "merchandise_sales": 1036988.68,
+      "freight_value": 204693.04
+    },
+    {
+      "product_category": "sports_leisure",
+      "order_count": 7720,
+      "item_count": 8641,
+      "merchandise_sales": 988048.97,
+      "freight_value": 168607.51
+    },
+    {
+      "product_category": "computers_accessories",
+      "order_count": 6689,
+      "item_count": 7827,
+      "merchandise_sales": 911954.32,
+      "freight_value": 147318.08
+    },
+    {
+      "product_category": "furniture_decor",
+      "order_count": 6449,
+      "item_count": 8334,
+      "merchandise_sales": 729762.49,
+      "freight_value": 172749.3
+    },
+    {
+      "product_category": "cool_stuff",
+      "order_count": 3632,
+      "item_count": 3796,
+      "merchandise_sales": 635290.85,
+      "freight_value": 84039.1
+    },
+    {
+      "product_category": "housewares",
+      "order_count": 5884,
+      "item_count": 6964,
+      "merchandise_sales": 632248.66,
+      "freight_value": 146149.11
+    },
+    {
+      "product_category": "auto",
+      "order_count": 3897,
+      "item_count": 4235,
+      "merchandise_sales": 592720.11,
+      "freight_value": 92664.21
+    },
+    {
+      "product_category": "garden_tools",
+      "order_count": 3518,
+      "item_count": 4347,
+      "merchandise_sales": 485256.46,
+      "freight_value": 98962.75
+    }
+  ],
+  "revenue_by_customer_state": [
+    {
+      "customer_state": "SP",
+      "order_count": 41375,
+      "merchandise_sales": 5202955.05,
+      "freight_value": 718723.07
+    },
+    {
+      "customer_state": "RJ",
+      "order_count": 12762,
+      "merchandise_sales": 1824092.67,
+      "freight_value": 305589.31
+    },
+    {
+      "customer_state": "MG",
+      "order_count": 11544,
+      "merchandise_sales": 1585308.03,
+      "freight_value": 270853.46
+    },
+    {
+      "customer_state": "RS",
+      "order_count": 5432,
+      "merchandise_sales": 750304.02,
+      "freight_value": 135522.74
+    },
+    {
+      "customer_state": "PR",
+      "order_count": 4998,
+      "merchandise_sales": 683083.76,
+      "freight_value": 117851.68
+    },
+    {
+      "customer_state": "SC",
+      "order_count": 3612,
+      "merchandise_sales": 520553.34,
+      "freight_value": 89660.26
+    },
+    {
+      "customer_state": "BA",
+      "order_count": 3358,
+      "merchandise_sales": 511349.99,
+      "freight_value": 100156.68
+    },
+    {
+      "customer_state": "DF",
+      "order_count": 2125,
+      "merchandise_sales": 302603.94,
+      "freight_value": 50625.5
+    },
+    {
+      "customer_state": "GO",
+      "order_count": 2007,
+      "merchandise_sales": 294591.95,
+      "freight_value": 53114.98
+    },
+    {
+      "customer_state": "ES",
+      "order_count": 2025,
+      "merchandise_sales": 275037.31,
+      "freight_value": 49764.6
+    }
+  ],
+  "monthly_revenue_trends": [
+    {
+      "order_month": "2016-09",
+      "total_orders": 4,
+      "merchandise_sales": 267.36,
+      "freight_value": 87.39,
+      "payment_value": 252.24
+    },
+    {
+      "order_month": "2016-10",
+      "total_orders": 324,
+      "merchandise_sales": 49507.66,
+      "freight_value": 7301.18,
+      "payment_value": 59090.48
+    },
+    {
+      "order_month": "2016-12",
+      "total_orders": 1,
+      "merchandise_sales": 10.9,
+      "freight_value": 8.72,
+      "payment_value": 19.62
+    },
+    {
+      "order_month": "2017-01",
+      "total_orders": 800,
+      "merchandise_sales": 120312.87,
+      "freight_value": 16875.62,
+      "payment_value": 138488.04
+    },
+    {
+      "order_month": "2017-02",
+      "total_orders": 1780,
+      "merchandise_sales": 247303.02,
+      "freight_value": 38977.6,
+      "payment_value": 291908.01
+    },
+    {
+      "order_month": "2017-03",
+      "total_orders": 2682,
+      "merchandise_sales": 374344.3,
+      "freight_value": 57704.29,
+      "payment_value": 449863.6
+    },
+    {
+      "order_month": "2017-04",
+      "total_orders": 2404,
+      "merchandise_sales": 359927.23,
+      "freight_value": 52495.01,
+      "payment_value": 417788.03
+    },
+    {
+      "order_month": "2017-05",
+      "total_orders": 3700,
+      "merchandise_sales": 506071.14,
+      "freight_value": 80119.81,
+      "payment_value": 592918.82
+    },
+    {
+      "order_month": "2017-06",
+      "total_orders": 3245,
+      "merchandise_sales": 433038.6,
+      "freight_value": 69924.44,
+      "payment_value": 511276.38
+    },
+    {
+      "order_month": "2017-07",
+      "total_orders": 4026,
+      "merchandise_sales": 498031.48,
+      "freight_value": 86940.14,
+      "payment_value": 592382.92
+    },
+    {
+      "order_month": "2017-08",
+      "total_orders": 4331,
+      "merchandise_sales": 573971.68,
+      "freight_value": 94232.92,
+      "payment_value": 674396.32
+    },
+    {
+      "order_month": "2017-09",
+      "total_orders": 4285,
+      "merchandise_sales": 624401.69,
+      "freight_value": 95997.22,
+      "payment_value": 727762.45
+    },
+    {
+      "order_month": "2017-10",
+      "total_orders": 4631,
+      "merchandise_sales": 664219.43,
+      "freight_value": 105092.94,
+      "payment_value": 779677.88
+    },
+    {
+      "order_month": "2017-11",
+      "total_orders": 7544,
+      "merchandise_sales": 1010271.37,
+      "freight_value": 168872.4,
+      "payment_value": 1194882.8
+    },
+    {
+      "order_month": "2017-12",
+      "total_orders": 5673,
+      "merchandise_sales": 743914.17,
+      "freight_value": 119633.06,
+      "payment_value": 878401.48
+    },
+    {
+      "order_month": "2018-01",
+      "total_orders": 7269,
+      "merchandise_sales": 950030.36,
+      "freight_value": 157271.53,
+      "payment_value": 1115004.18
+    },
+    {
+      "order_month": "2018-02",
+      "total_orders": 6728,
+      "merchandise_sales": 844178.71,
+      "freight_value": 142730.25,
+      "payment_value": 992463.34
+    },
+    {
+      "order_month": "2018-03",
+      "total_orders": 7211,
+      "merchandise_sales": 983213.44,
+      "freight_value": 171913.38,
+      "payment_value": 1159652.12
+    },
+    {
+      "order_month": "2018-04",
+      "total_orders": 6939,
+      "merchandise_sales": 996647.75,
+      "freight_value": 163050.29,
+      "payment_value": 1160785.48
+    },
+    {
+      "order_month": "2018-05",
+      "total_orders": 6873,
+      "merchandise_sales": 996517.68,
+      "freight_value": 153264.14,
+      "payment_value": 1153982.15
+    },
+    {
+      "order_month": "2018-06",
+      "total_orders": 6167,
+      "merchandise_sales": 865124.31,
+      "freight_value": 157552.8,
+      "payment_value": 1023880.5
+    },
+    {
+      "order_month": "2018-07",
+      "total_orders": 6292,
+      "merchandise_sales": 895507.22,
+      "freight_value": 163220.81,
+      "payment_value": 1066540.75
+    },
+    {
+      "order_month": "2018-08",
+      "total_orders": 6512,
+      "merchandise_sales": 854686.33,
+      "freight_value": 148622.14,
+      "payment_value": 1022425.32
+    },
+    {
+      "order_month": "2018-09",
+      "total_orders": 16,
+      "merchandise_sales": 145.0,
+      "freight_value": 21.46,
+      "payment_value": 4439.54
+    },
+    {
+      "order_month": "2018-10",
+      "total_orders": 4,
+      "merchandise_sales": 0.0,
+      "freight_value": 0.0,
+      "payment_value": 589.67
+    }
+  ],
+  "payment_method_distribution": [
+    {
+      "payment_type": "credit_card",
+      "payment_rows": 76795,
+      "distinct_orders": 76505,
+      "total_payment_value": 12542084.19,
+      "payment_share_pct": 78.34
+    },
+    {
+      "payment_type": "boleto",
+      "payment_rows": 19784,
+      "distinct_orders": 19784,
+      "total_payment_value": 2869361.27,
+      "payment_share_pct": 17.92
+    },
+    {
+      "payment_type": "voucher",
+      "payment_rows": 5775,
+      "distinct_orders": 3866,
+      "total_payment_value": 379436.87,
+      "payment_share_pct": 2.37
+    },
+    {
+      "payment_type": "debit_card",
+      "payment_rows": 1529,
+      "distinct_orders": 1528,
+      "total_payment_value": 217989.79,
+      "payment_share_pct": 1.36
+    },
+    {
+      "payment_type": "not_defined",
+      "payment_rows": 3,
+      "distinct_orders": 3,
+      "total_payment_value": 0.0,
+      "payment_share_pct": 0.0
+    }
+  ],
+  "cartesian_inflation_check": [
+    {
+      "naive_joined_rows": 117601,
+      "naive_merchandise_sales": 14209115.34,
+      "true_merchandise_sales": 13591643.7,
+      "merchandise_inflation_delta": 617471.64,
+      "naive_payment_value": 20308134.71,
+      "true_payment_value": 16008872.12,
+      "payment_inflation_delta": 4299262.59
+    }
+  ]
+}

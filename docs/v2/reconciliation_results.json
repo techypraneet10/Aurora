@@ -1,0 +1,370 @@
+{
+  "reconciled_at_utc": "2026-12-16T18:27:39.695897+00:00",
+  "status": "PASS",
+  "table_comparisons": {
+    "orders": {
+      "sqlite_rows": 99441,
+      "postgres_rows": 99441,
+      "row_match": true,
+      "null_diffs": {},
+      "timestamp_diffs": {},
+      "postgres_indexes": [
+        "orders_pkey",
+        "ix_orders_customer_id",
+        "ix_orders_status",
+        "ix_orders_purchase_ts"
+      ]
+    },
+    "order_items": {
+      "sqlite_rows": 112650,
+      "postgres_rows": 112650,
+      "row_match": true,
+      "null_diffs": {},
+      "timestamp_diffs": {},
+      "postgres_indexes": [
+        "pk_order_items",
+        "ix_order_items_product_id",
+        "ix_order_items_seller_id"
+      ]
+    },
+    "order_payments": {
+      "sqlite_rows": 103886,
+      "postgres_rows": 103886,
+      "row_match": true,
+      "null_diffs": {},
+      "timestamp_diffs": {},
+      "postgres_indexes": [
+        "pk_order_payments",
+        "ix_order_payments_type"
+      ]
+    },
+    "order_reviews": {
+      "sqlite_rows": 99224,
+      "postgres_rows": 99224,
+      "row_match": true,
+      "null_diffs": {},
+      "timestamp_diffs": {},
+      "postgres_indexes": [
+        "pk_order_reviews",
+        "ix_order_reviews_order_id",
+        "ix_order_reviews_score"
+      ]
+    },
+    "products": {
+      "sqlite_rows": 32951,
+      "postgres_rows": 32951,
+      "row_match": true,
+      "null_diffs": {},
+      "timestamp_diffs": {},
+      "postgres_indexes": [
+        "products_pkey",
+        "ix_products_category_name"
+      ]
+    },
+    "customers": {
+      "sqlite_rows": 99441,
+      "postgres_rows": 99441,
+      "row_match": true,
+      "null_diffs": {},
+      "timestamp_diffs": {},
+      "postgres_indexes": [
+        "customers_pkey",
+        "ix_customers_unique_id",
+        "ix_customers_state"
+      ]
+    },
+    "sellers": {
+      "sqlite_rows": 3095,
+      "postgres_rows": 3095,
+      "row_match": true,
+      "null_diffs": {},
+      "timestamp_diffs": {},
+      "postgres_indexes": [
+        "sellers_pkey",
+        "ix_sellers_state"
+      ]
+    },
+    "geolocation": {
+      "sqlite_rows": 1000163,
+      "postgres_rows": 1000163,
+      "row_match": true,
+      "null_diffs": {},
+      "timestamp_diffs": {},
+      "postgres_indexes": [
+        "geolocation_pkey",
+        "ix_geolocation_zip_prefix"
+      ]
+    },
+    "product_category_name_translation": {
+      "sqlite_rows": 71,
+      "postgres_rows": 71,
+      "row_match": true,
+      "null_diffs": {},
+      "timestamp_diffs": {},
+      "postgres_indexes": [
+        "product_category_name_translation_pkey"
+      ]
+    }
+  },
+  "monetary_aggregates": {
+    "merchandise_sales": {
+      "sqlite": "13591643.7",
+      "postgres": "13591643.70",
+      "exact_match": true
+    },
+    "freight_value": {
+      "sqlite": "2251909.54",
+      "postgres": "2251909.54",
+      "exact_match": true
+    },
+    "payment_value": {
+      "sqlite": "16008872.12",
+      "postgres": "16008872.12",
+      "exact_match": true
+    }
+  },
+  "orphan_checks": {
+    "orders_without_customer": 0,
+    "order_items_without_order": 0,
+    "order_payments_without_order": 0,
+    "order_reviews_without_order": 0,
+    "orders_without_payment": 1
+  },
+  "reference_queries": {
+    "total_orders": {
+      "row_count_match": true,
+      "top_row_match": true,
+      "sqlite_sample": [
+        {
+          "total_orders": 99441
+        }
+      ],
+      "postgres_sample": [
+        {
+          "total_orders": 99441
+        }
+      ]
+    },
+    "total_merchandise_sales": {
+      "row_count_match": true,
+      "top_row_match": true,
+      "sqlite_sample": [
+        {
+          "total_merchandise_sales": 13591643.7
+        }
+      ],
+      "postgres_sample": [
+        {
+          "total_merchandise_sales": 13591643.7
+        }
+      ]
+    },
+    "total_freight_value": {
+      "row_count_match": true,
+      "top_row_match": true,
+      "sqlite_sample": [
+        {
+          "total_freight_value": 2251909.54
+        }
+      ],
+      "postgres_sample": [
+        {
+          "total_freight_value": 2251909.54
+        }
+      ]
+    },
+    "total_payment_value": {
+      "row_count_match": true,
+      "top_row_match": true,
+      "sqlite_sample": [
+        {
+          "total_payment_value": 16008872.12
+        }
+      ],
+      "postgres_sample": [
+        {
+          "total_payment_value": 16008872.12
+        }
+      ]
+    },
+    "average_order_payment": {
+      "row_count_match": true,
+      "top_row_match": true,
+      "sqlite_sample": [
+        {
+          "paid_orders": 99440,
+          "average_order_payment": 160.99
+        }
+      ],
+      "postgres_sample": [
+        {
+          "paid_orders": 99440,
+          "average_order_payment": 160.99
+        }
+      ]
+    },
+    "average_customer_review_score": {
+      "row_count_match": true,
+      "top_row_match": true,
+      "sqlite_sample": [
+        {
+          "total_reviews": 99224,
+          "average_review_score": 4.0864
+        }
+      ],
+      "postgres_sample": [
+        {
+          "total_reviews": 99224,
+          "average_review_score": 4.0864
+        }
+      ]
+    },
+    "average_delivery_duration": {
+      "row_count_match": true,
+      "top_row_match": true,
+      "sqlite_sample": [
+        {
+          "delivered_with_timestamps": 96470,
+          "average_delivery_days": 12.56
+        }
+      ],
+      "postgres_sample": [
+        {
+          "delivered_with_timestamps": 96470,
+          "average_delivery_days": 12.56
+        }
+      ]
+    },
+    "cancellation_rate": {
+      "row_count_match": true,
+      "top_row_match": true,
+      "sqlite_sample": [
+        {
+          "total_orders": 99441,
+          "canceled_orders": 625,
+          "cancellation_rate_pct": 0.6285
+        }
+      ],
+      "postgres_sample": [
+        {
+          "total_orders": 99441,
+          "canceled_orders": 625,
+          "cancellation_rate_pct": 0.6285
+        }
+      ]
+    },
+    "revenue_by_product_category": {
+      "row_count_match": true,
+      "top_row_match": true,
+      "sqlite_sample": [
+        {
+          "product_category": "health_beauty",
+          "order_count": 8836,
+          "item_count": 9670,
+          "merchandise_sales": 1258681.34,
+          "freight_value": 182566.73
+        }
+      ],
+      "postgres_sample": [
+        {
+          "product_category": "health_beauty",
+          "order_count": 8836,
+          "item_count": 9670,
+          "merchandise_sales": 1258681.34,
+          "freight_value": 182566.73
+        }
+      ]
+    },
+    "revenue_by_customer_state": {
+      "row_count_match": true,
+      "top_row_match": true,
+      "sqlite_sample": [
+        {
+          "customer_state": "SP",
+          "order_count": 41375,
+          "merchandise_sales": 5202955.05,
+          "freight_value": 718723.07
+        }
+      ],
+      "postgres_sample": [
+        {
+          "customer_state": "SP",
+          "order_count": 41375,
+          "merchandise_sales": 5202955.05,
+          "freight_value": 718723.07
+        }
+      ]
+    },
+    "monthly_revenue_trends": {
+      "row_count_match": true,
+      "top_row_match": true,
+      "sqlite_sample": [
+        {
+          "order_month": "2016-09",
+          "total_orders": 4,
+          "merchandise_sales": 267.36,
+          "freight_value": 87.39,
+          "payment_value": 252.24
+        }
+      ],
+      "postgres_sample": [
+        {
+          "order_month": "2016-09",
+          "total_orders": 4,
+          "merchandise_sales": 267.36,
+          "freight_value": 87.39,
+          "payment_value": 252.24
+        }
+      ]
+    },
+    "payment_method_distribution": {
+      "row_count_match": true,
+      "top_row_match": true,
+      "sqlite_sample": [
+        {
+          "payment_type": "credit_card",
+          "payment_rows": 76795,
+          "distinct_orders": 76505,
+          "total_payment_value": 12542084.19,
+          "payment_share_pct": 78.34
+        }
+      ],
+      "postgres_sample": [
+        {
+          "payment_type": "credit_card",
+          "payment_rows": 76795,
+          "distinct_orders": 76505,
+          "total_payment_value": 12542084.19,
+          "payment_share_pct": 78.34
+        }
+      ]
+    },
+    "cartesian_inflation_check": {
+      "row_count_match": true,
+      "top_row_match": true,
+      "sqlite_sample": [
+        {
+          "naive_joined_rows": 117601,
+          "naive_merchandise_sales": 14209115.34,
+          "true_merchandise_sales": 13591643.7,
+          "merchandise_inflation_delta": 617471.64,
+          "naive_payment_value": 20308134.71,
+          "true_payment_value": 16008872.12,
+          "payment_inflation_delta": 4299262.59
+        }
+      ],
+      "postgres_sample": [
+        {
+          "naive_joined_rows": 117601,
+          "naive_merchandise_sales": 14209115.34,
+          "true_merchandise_sales": 13591643.7,
+          "merchandise_inflation_delta": 617471.64,
+          "naive_payment_value": 20308134.71,
+          "true_payment_value": 16008872.12,
+          "payment_inflation_delta": 4299262.59
+        }
+      ]
+    }
+  },
+  "discrepancies": []
+}

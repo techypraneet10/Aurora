@@ -1,0 +1,3081 @@
+{
+  "evaluated_at_utc": "2026-12-17T03:38:04.319909+00:00",
+  "reference_postgresql": {
+    "period_totals": [
+      {
+        "quarter_label": "2018-Q1",
+        "total_orders": 21102,
+        "merchandise_revenue": 2777422.51
+      },
+      {
+        "quarter_label": "2018-Q2",
+        "total_orders": 19947,
+        "merchandise_revenue": 2858289.74
+      }
+    ],
+    "top_5_states_by_abs_change": [
+      {
+        "state": "SP",
+        "q1_rev": 1073432.26,
+        "q2_rev": 1179247.29,
+        "net_change": 105815.03
+      },
+      {
+        "state": "MG",
+        "q1_rev": 342776.7,
+        "q2_rev": 321126.96,
+        "net_change": -21649.74
+      },
+      {
+        "state": "PR",
+        "q1_rev": 141628.66,
+        "q2_rev": 155489.3,
+        "net_change": 13860.64
+      },
+      {
+        "state": "PE",
+        "q1_rev": 55193.55,
+        "q2_rev": 46228.27,
+        "net_change": -8965.28
+      },
+      {
+        "state": "PA",
+        "q1_rev": 36266.95,
+        "q2_rev": 28463.61,
+        "net_change": -7803.34
+      }
+    ]
+  },
+  "flagship_investigation": {
+    "duration_ms": 2659.6,
+    "report": {
+      "run_id": "run_300a8041a26c",
+      "status": "completed",
+      "execution_completeness": "complete",
+      "original_question": "Compare merchandise revenue across the last two complete calendar quarters available in the Olist dataset. Identify the five customer states that contributed most to the change and explain the findings with supporting evidence.",
+      "direct_answer": "Comparing 2018-Q1 (R$ 2,777,422.51) to 2018-Q2 (R$ 2,858,289.74), total merchandise revenue increased by R$ 80,867.23 (+2.91%). The top 5 customer_state contributors by absolute change are SP (R$ +105,815.03), MG (R$ -21,649.74), PR (R$ +13,860.64), PE (R$ -8,965.28), PA (R$ -7,803.34).",
+      "executive_summary": "Comparing 2018-Q1 (R$ 2,777,422.51) to 2018-Q2 (R$ 2,858,289.74), total merchandise revenue increased by R$ 80,867.23 (+2.91%). The top 5 customer_state contributors by absolute change are SP (R$ +105,815.03), MG (R$ -21,649.74), PR (R$ +13,860.64), PE (R$ -8,965.28), PA (R$ -7,803.34).",
+      "intent": {
+        "intent_type": "contribution_analysis",
+        "business_objective": "Compare merchandise revenue across the last two complete calendar quarters available in the Olist dataset. Identify the five customer states that contributed most to the change and explain the findings with supporting evidence.",
+        "requested_metrics": [
+          "merchandise_revenue"
+        ],
+        "resolved_metric_ids": [
+          "merchandise_revenue"
+        ],
+        "dimensions": [
+          "customer_state",
+          "order_quarter"
+        ],
+        "filters": {},
+        "time_windows": [],
+        "comparison_periods": [
+          "2018-Q1",
+          "2018-Q2"
+        ],
+        "desired_output": "investigation_report",
+        "requires_clarification": false,
+        "clarification_reason": null,
+        "clarification_questions": [],
+        "unsupported_reason": null
+      },
+      "clarification_questions": [],
+      "resolved_metrics": [
+        {
+          "metric_id": "merchandise_revenue",
+          "business_name": "Merchandise Revenue",
+          "description": "Total product merchandise sales excluding shipping/freight charges.",
+          "formula": "ROUND(SUM(oi.price), 2)",
+          "postgres_formula": "ROUND(SUM(oi.price)::numeric, 2)",
+          "source_tables": [
+            "order_items"
+          ],
+          "aggregation_grain": "order_item",
+          "approved_dimensions": [
+            "product_category",
+            "customer_state",
+            "seller_state",
+            "order_month"
+          ],
+          "required_filters": [],
+          "allowed_join_paths": [
+            "order_items -> products -> product_category_name_translation",
+            "order_items -> orders -> customers"
+          ],
+          "unit": "BRL",
+          "version": "2.0.0",
+          "business_assumptions": "Excludes freight_value and does not deduct wholesale COGS (no cost data in Olist).",
+          "null_handling": "price is NOT NULL and >= 0.",
+          "denominator_definition": null
+        }
+      ],
+      "investigation_scope": {
+        "dataset_id": "olist_brazilian_ecommerce",
+        "dataset_version": "1.0.0",
+        "catalog_version": "2.0.0",
+        "dialect": "postgresql",
+        "historical_date_coverage": "2016-09-04 to 2018-10-17"
+      },
+      "comparison_periods": [
+        "2018-Q1",
+        "2018-Q2"
+      ],
+      "plan": {
+        "plan_id": "plan_94dd3b63ab",
+        "objective": "Compare merchandise revenue across the last two complete calendar quarters available in the Olist dataset. Identify the five customer states that contributed most to the change and explain the findings with supporting evidence.",
+        "resolved_metrics": [
+          "merchandise_revenue"
+        ],
+        "time_windows": [
+          "2018-Q1",
+          "2018-Q2"
+        ],
+        "steps": [
+          {
+            "step_id": "step_1",
+            "title": "Identify eligible complete calendar quarters",
+            "step_type": "eligibility_check",
+            "depends_on": [],
+            "required_tables": [
+              "orders"
+            ],
+            "approved_joins": [],
+            "expected_grain": "calendar_quarter",
+            "expected_columns": [
+              "quarter_label",
+              "months_present",
+              "min_month_orders",
+              "total_orders",
+              "is_complete"
+            ],
+            "metric_ids": [
+              "total_order_count"
+            ],
+            "parameters": {
+              "min_monthly_orders": 100,
+              "required_months": 3
+            }
+          },
+          {
+            "step_id": "step_2",
+            "title": "Compute total merchandise revenue for comparison quarters",
+            "step_type": "period_totals",
+            "depends_on": [
+              "step_1"
+            ],
+            "required_tables": [
+              "orders",
+              "order_items"
+            ],
+            "approved_joins": [
+              "orders -> order_items"
+            ],
+            "expected_grain": "calendar_quarter",
+            "expected_columns": [
+              "quarter_label",
+              "total_orders",
+              "merchandise_revenue"
+            ],
+            "metric_ids": [
+              "merchandise_revenue"
+            ],
+            "parameters": {
+              "quarters": [
+                "2018-Q1",
+                "2018-Q2"
+              ]
+            }
+          },
+          {
+            "step_id": "step_3",
+            "title": "Compute merchandise revenue by customer_state across comparison quarters",
+            "step_type": "dimension_breakdown",
+            "depends_on": [
+              "step_1",
+              "step_2"
+            ],
+            "required_tables": [
+              "orders",
+              "customers",
+              "order_items"
+            ],
+            "approved_joins": [
+              "orders -> customers",
+              "orders -> order_items"
+            ],
+            "expected_grain": "customer_state, calendar_quarter",
+            "expected_columns": [
+              "dimension_value",
+              "quarter_label",
+              "merchandise_revenue"
+            ],
+            "metric_ids": [
+              "merchandise_revenue"
+            ],
+            "parameters": {
+              "dimension": "customer_state",
+              "quarters": [
+                "2018-Q1",
+                "2018-Q2"
+              ]
+            }
+          }
+        ],
+        "budget": {
+          "max_db_steps": 4,
+          "max_rows_per_step": 500,
+          "max_correction_per_step": 1,
+          "max_total_gemini_calls": 8,
+          "investigation_deadline_s": 90.0
+        },
+        "completion_criteria": "All 3 DAG steps succeed and dimension-level changes reconcile with overall quarter-over-quarter revenue change.",
+        "planner_mode": "deterministic_template"
+      },
+      "step_results": {
+        "step_1": {
+          "step_id": "step_1",
+          "result_id": "res_1278abf2",
+          "status": "success",
+          "sql": "WITH monthly_counts AS (\n                SELECT\n                    TO_CHAR(DATE_TRUNC('month', order_purchase_timestamp), 'YYYY-MM') AS ym,\n                    EXTRACT(YEAR FROM order_purchase_timestamp)::int AS yr,\n                    EXTRACT(QUARTER FROM order_purchase_timestamp)::int AS qtr,\n                    COUNT(*) AS month_orders\n                FROM orders\n                WHERE order_purchase_timestamp IS NOT NULL\n                GROUP BY 1, 2, 3\n            )\n            SELECT\n                yr || '-Q' || qtr AS quarter_label,\n                COUNT(*) AS months_present,\n                MIN(month_orders) AS min_month_orders,\n                SUM(month_orders) AS total_orders,\n                CASE WHEN COUNT(*) = %(req_months)s AND MIN(month_orders) >= %(min_monthly_orders)s THEN 1 ELSE 0 END AS is_complete\n            FROM monthly_counts\n            GROUP BY yr, qtr\n            ORDER BY yr, qtr",
+          "bound_params": {
+            "req_months": 3,
+            "min_monthly_orders": 100
+          },
+          "sql_source": "deterministic_fallback",
+          "fallback_reason": null,
+          "retry_count": 0,
+          "correction_attempts": 0,
+          "columns": [
+            "quarter_label",
+            "months_present",
+            "min_month_orders",
+            "total_orders",
+            "is_complete"
+          ],
+          "records": [
+            {
+              "quarter_label": "2016-Q3",
+              "months_present": 1,
+              "min_month_orders": 4,
+              "total_orders": 4.0,
+              "is_complete": 0
+            },
+            {
+              "quarter_label": "2016-Q4",
+              "months_present": 2,
+              "min_month_orders": 1,
+              "total_orders": 325.0,
+              "is_complete": 0
+            },
+            {
+              "quarter_label": "2017-Q1",
+              "months_present": 3,
+              "min_month_orders": 800,
+              "total_orders": 5262.0,
+              "is_complete": 1
+            },
+            {
+              "quarter_label": "2017-Q2",
+              "months_present": 3,
+              "min_month_orders": 2404,
+              "total_orders": 9349.0,
+              "is_complete": 1
+            },
+            {
+              "quarter_label": "2017-Q3",
+              "months_present": 3,
+              "min_month_orders": 4026,
+              "total_orders": 12642.0,
+              "is_complete": 1
+            },
+            {
+              "quarter_label": "2017-Q4",
+              "months_present": 3,
+              "min_month_orders": 4631,
+              "total_orders": 17848.0,
+              "is_complete": 1
+            },
+            {
+              "quarter_label": "2018-Q1",
+              "months_present": 3,
+              "min_month_orders": 6728,
+              "total_orders": 21208.0,
+              "is_complete": 1
+            },
+            {
+              "quarter_label": "2018-Q2",
+              "months_present": 3,
+              "min_month_orders": 6167,
+              "total_orders": 19979.0,
+              "is_complete": 1
+            },
+            {
+              "quarter_label": "2018-Q3",
+              "months_present": 3,
+              "min_month_orders": 16,
+              "total_orders": 12820.0,
+              "is_complete": 0
+            },
+            {
+              "quarter_label": "2018-Q4",
+              "months_present": 1,
+              "min_month_orders": 4,
+              "total_orders": 4.0,
+              "is_complete": 0
+            }
+          ],
+          "row_count": 10,
+          "truncated": false,
+          "execution_time_ms": 262.01,
+          "error": null,
+          "error_category": null,
+          "executed_at": "2026-12-17T03:37:48.633429+00:00"
+        },
+        "step_2": {
+          "step_id": "step_2",
+          "result_id": "res_916608f4",
+          "status": "success",
+          "sql": "SELECT\n            CASE\n                WHEN o.order_purchase_timestamp >= CAST(%(q1_start)s AS TIMESTAMP) AND o.order_purchase_timestamp < CAST(%(q1_end)s AS TIMESTAMP) THEN %(q1_label)s\n                ELSE %(q2_label)s\n            END AS quarter_label,\n            COUNT(DISTINCT o.order_id) AS total_orders,\n            ROUND(SUM(oi.price)::numeric, 2) AS merchandise_revenue\n        FROM orders o\n        JOIN order_items oi ON o.order_id = oi.order_id\n        WHERE (o.order_purchase_timestamp >= CAST(%(q1_start)s AS TIMESTAMP) AND o.order_purchase_timestamp < CAST(%(q1_end)s AS TIMESTAMP))\n           OR (o.order_purchase_timestamp >= CAST(%(q2_start)s AS TIMESTAMP) AND o.order_purchase_timestamp < CAST(%(q2_end)s AS TIMESTAMP))\n        GROUP BY 1\n        ORDER BY 1",
+          "bound_params": {
+            "q1_label": "2018-Q1",
+            "q1_start": "2018-01-01 00:00:00",
+            "q1_end": "2018-04-01 00:00:00",
+            "q2_label": "2018-Q2",
+            "q2_start": "2018-04-01 00:00:00",
+            "q2_end": "2018-07-01 00:00:00"
+          },
+          "sql_source": "deterministic_fallback",
+          "fallback_reason": null,
+          "retry_count": 0,
+          "correction_attempts": 0,
+          "columns": [
+            "quarter_label",
+            "total_orders",
+            "merchandise_revenue"
+          ],
+          "records": [
+            {
+              "quarter_label": "2018-Q1",
+              "total_orders": 21102,
+              "merchandise_revenue": 2777422.51
+            },
+            {
+              "quarter_label": "2018-Q2",
+              "total_orders": 19947,
+              "merchandise_revenue": 2858289.74
+            }
+          ],
+          "row_count": 2,
+          "truncated": false,
+          "execution_time_ms": 447.32,
+          "error": null,
+          "error_category": null,
+          "executed_at": "2026-12-17T03:37:49.090099+00:00"
+        },
+        "step_3": {
+          "step_id": "step_3",
+          "result_id": "res_5f5c0a99",
+          "status": "success",
+          "sql": "SELECT\n                COALESCE(c.customer_state, 'UNKNOWN') AS dimension_value,\n                CASE\n                    WHEN o.order_purchase_timestamp >= CAST(%(q1_start)s AS TIMESTAMP) AND o.order_purchase_timestamp < CAST(%(q1_end)s AS TIMESTAMP) THEN %(q1_label)s\n                    ELSE %(q2_label)s\n                END AS quarter_label,\n                ROUND(SUM(oi.price)::numeric, 2) AS merchandise_revenue\n            FROM orders o\n            LEFT JOIN customers c ON o.customer_id = c.customer_id\n            JOIN order_items oi ON o.order_id = oi.order_id\n            WHERE (o.order_purchase_timestamp >= CAST(%(q1_start)s AS TIMESTAMP) AND o.order_purchase_timestamp < CAST(%(q1_end)s AS TIMESTAMP))\n               OR (o.order_purchase_timestamp >= CAST(%(q2_start)s AS TIMESTAMP) AND o.order_purchase_timestamp < CAST(%(q2_end)s AS TIMESTAMP))\n            GROUP BY 1, 2\n            ORDER BY 1, 2",
+          "bound_params": {
+            "q1_label": "2018-Q1",
+            "q1_start": "2018-01-01 00:00:00",
+            "q1_end": "2018-04-01 00:00:00",
+            "q2_label": "2018-Q2",
+            "q2_start": "2018-04-01 00:00:00",
+            "q2_end": "2018-07-01 00:00:00"
+          },
+          "sql_source": "deterministic_fallback",
+          "fallback_reason": null,
+          "retry_count": 0,
+          "correction_attempts": 0,
+          "columns": [
+            "dimension_value",
+            "quarter_label",
+            "merchandise_revenue"
+          ],
+          "records": [
+            {
+              "dimension_value": "AC",
+              "quarter_label": "2018-Q1",
+              "merchandise_revenue": 1182.57
+            },
+            {
+              "dimension_value": "AC",
+              "quarter_label": "2018-Q2",
+              "merchandise_revenue": 2215.77
+            },
+            {
+              "dimension_value": "AL",
+              "quarter_label": "2018-Q1",
+              "merchandise_revenue": 16723.25
+            },
+            {
+              "dimension_value": "AL",
+              "quarter_label": "2018-Q2",
+              "merchandise_revenue": 13493.92
+            },
+            {
+              "dimension_value": "AM",
+              "quarter_label": "2018-Q1",
+              "merchandise_revenue": 6072.43
+            },
+            {
+              "dimension_value": "AM",
+              "quarter_label": "2018-Q2",
+              "merchandise_revenue": 3404.31
+            },
+            {
+              "dimension_value": "AP",
+              "quarter_label": "2018-Q1",
+              "merchandise_revenue": 3936.96
+            },
+            {
+              "dimension_value": "AP",
+              "quarter_label": "2018-Q2",
+              "merchandise_revenue": 1945.86
+            },
+            {
+              "dimension_value": "BA",
+              "quarter_label": "2018-Q1",
+              "merchandise_revenue": 106023.7
+            },
+            {
+              "dimension_value": "BA",
+              "quarter_label": "2018-Q2",
+              "merchandise_revenue": 102211.26
+            },
+            {
+              "dimension_value": "CE",
+              "quarter_label": "2018-Q1",
+              "merchandise_revenue": 43329.61
+            },
+            {
+              "dimension_value": "CE",
+              "quarter_label": "2018-Q2",
+              "merchandise_revenue": 45844.86
+            },
+            {
+              "dimension_value": "DF",
+              "quarter_label": "2018-Q1",
+              "merchandise_revenue": 59897.77
+            },
+            {
+              "dimension_value": "DF",
+              "quarter_label": "2018-Q2",
+              "merchandise_revenue": 64259.71
+            },
+            {
+              "dimension_value": "ES",
+              "quarter_label": "2018-Q1",
+              "merchandise_revenue": 54882.4
+            },
+            {
+              "dimension_value": "ES",
+              "quarter_label": "2018-Q2",
+              "merchandise_revenue": 52700.36
+            },
+            {
+              "dimension_value": "GO",
+              "quarter_label": "2018-Q1",
+              "merchandise_revenue": 54147.99
+            },
+            {
+              "dimension_value": "GO",
+              "quarter_label": "2018-Q2",
+              "merchandise_revenue": 57639.74
+            },
+            {
+              "dimension_value": "MA",
+              "quarter_label": "2018-Q1",
+              "merchandise_revenue": 27016.06
+            },
+            {
+              "dimension_value": "MA",
+              "quarter_label": "2018-Q2",
+              "merchandise_revenue": 20993.45
+            },
+            {
+              "dimension_value": "MG",
+              "quarter_label": "2018-Q1",
+              "merchandise_revenue": 342776.7
+            },
+            {
+              "dimension_value": "MG",
+              "quarter_label": "2018-Q2",
+              "merchandise_revenue": 321126.96
+            },
+            {
+              "dimension_value": "MS",
+              "quarter_label": "2018-Q1",
+              "merchandise_revenue": 26092.93
+            },
+            {
+              "dimension_value": "MS",
+              "quarter_label": "2018-Q2",
+              "merchandise_revenue": 24744.15
+            },
+            {
+              "dimension_value": "MT",
+              "quarter_label": "2018-Q1",
+              "merchandise_revenue": 29086.12
+            },
+            {
+              "dimension_value": "MT",
+              "quarter_label": "2018-Q2",
+              "merchandise_revenue": 34141.53
+            },
+            {
+              "dimension_value": "PA",
+              "quarter_label": "2018-Q1",
+              "merchandise_revenue": 36266.95
+            },
+            {
+              "dimension_value": "PA",
+              "quarter_label": "2018-Q2",
+              "merchandise_revenue": 28463.61
+            },
+            {
+              "dimension_value": "PB",
+              "quarter_label": "2018-Q1",
+              "merchandise_revenue": 17638.09
+            },
+            {
+              "dimension_value": "PB",
+              "quarter_label": "2018-Q2",
+              "merchandise_revenue": 22267.41
+            },
+            {
+              "dimension_value": "PE",
+              "quarter_label": "2018-Q1",
+              "merchandise_revenue": 55193.55
+            },
+            {
+              "dimension_value": "PE",
+              "quarter_label": "2018-Q2",
+              "merchandise_revenue": 46228.27
+            },
+            {
+              "dimension_value": "PI",
+              "quarter_label": "2018-Q1",
+              "merchandise_revenue": 17806.17
+            },
+            {
+              "dimension_value": "PI",
+              "quarter_label": "2018-Q2",
+              "merchandise_revenue": 22466.33
+            },
+            {
+              "dimension_value": "PR",
+              "quarter_label": "2018-Q1",
+              "merchandise_revenue": 141628.66
+            },
+            {
+              "dimension_value": "PR",
+              "quarter_label": "2018-Q2",
+              "merchandise_revenue": 155489.3
+            },
+            {
+              "dimension_value": "RJ",
+              "quarter_label": "2018-Q1",
+              "merchandise_revenue": 357857.69
+            },
+            {
+              "dimension_value": "RJ",
+              "quarter_label": "2018-Q2",
+              "merchandise_revenue": 353052.1
+            },
+            {
+              "dimension_value": "RN",
+              "quarter_label": "2018-Q1",
+              "merchandise_revenue": 16396.44
+            },
+            {
+              "dimension_value": "RN",
+              "quarter_label": "2018-Q2",
+              "merchandise_revenue": 16798.21
+            },
+            {
+              "dimension_value": "RO",
+              "quarter_label": "2018-Q1",
+              "merchandise_revenue": 6593.03
+            },
+            {
+              "dimension_value": "RO",
+              "quarter_label": "2018-Q2",
+              "merchandise_revenue": 7676.58
+            },
+            {
+              "dimension_value": "RR",
+              "quarter_label": "2018-Q1",
+              "merchandise_revenue": 2662.84
+            },
+            {
+              "dimension_value": "RR",
+              "quarter_label": "2018-Q2",
+              "merchandise_revenue": 2134.54
+            },
+            {
+              "dimension_value": "RS",
+              "quarter_label": "2018-Q1",
+              "merchandise_revenue": 152824.24
+            },
+            {
+              "dimension_value": "RS",
+              "quarter_label": "2018-Q2",
+              "merchandise_revenue": 147435.52
+            },
+            {
+              "dimension_value": "SC",
+              "quarter_label": "2018-Q1",
+              "merchandise_revenue": 107778.82
+            },
+            {
+              "dimension_value": "SC",
+              "quarter_label": "2018-Q2",
+              "merchandise_revenue": 113084.78
+            },
+            {
+              "dimension_value": "SE",
+              "quarter_label": "2018-Q1",
+              "merchandise_revenue": 10105.03
+            },
+            {
+              "dimension_value": "SE",
+              "quarter_label": "2018-Q2",
+              "merchandise_revenue": 8142.69
+            },
+            {
+              "dimension_value": "SP",
+              "quarter_label": "2018-Q1",
+              "merchandise_revenue": 1073432.26
+            },
+            {
+              "dimension_value": "SP",
+              "quarter_label": "2018-Q2",
+              "merchandise_revenue": 1179247.29
+            },
+            {
+              "dimension_value": "TO",
+              "quarter_label": "2018-Q1",
+              "merchandise_revenue": 10070.25
+            },
+            {
+              "dimension_value": "TO",
+              "quarter_label": "2018-Q2",
+              "merchandise_revenue": 11081.23
+            }
+          ],
+          "row_count": 54,
+          "truncated": false,
+          "execution_time_ms": 316.98,
+          "error": null,
+          "error_category": null,
+          "executed_at": "2026-12-17T03:37:49.415021+00:00"
+        }
+      },
+      "kpi_cards": [
+        {
+          "label": "2018-Q1 Merchandise Revenue",
+          "value": "R$ 2,777,422.51",
+          "metric_id": "merchandise_revenue"
+        },
+        {
+          "label": "2018-Q2 Merchandise Revenue",
+          "value": "R$ 2,858,289.74",
+          "metric_id": "merchandise_revenue"
+        },
+        {
+          "label": "Quarter-over-Quarter Net Change",
+          "value": "R$ +80,867.23 (+2.91%)",
+          "metric_id": "merchandise_revenue"
+        },
+        {
+          "label": "Contribution Reconciliation",
+          "value": "Reconciled",
+          "metric_id": "merchandise_revenue"
+        }
+      ],
+      "statistical_results": {
+        "status": "success",
+        "row_count": 54,
+        "column_count": 3,
+        "numeric_summaries": {
+          "merchandise_revenue": {
+            "count": 54,
+            "sum": 5635712.25,
+            "mean": 104365.04,
+            "median": 28774.86,
+            "std": 221581.07,
+            "min": 1182.57,
+            "max": 1179247.29,
+            "q25": 11684.4,
+            "q75": 92723.37,
+            "iqr": 81038.97,
+            "skewness": 3.93
+          }
+        },
+        "group_comparisons": {
+          "category_column": "dimension_value",
+          "metric_column": "merchandise_revenue",
+          "total_sum": 5635712.25,
+          "top_contributor": {
+            "category": "SP",
+            "value": 1179247.29,
+            "share_pct": 20.92
+          },
+          "bottom_contributor": {
+            "category": "AC",
+            "value": 1182.57,
+            "share_pct": 0.02
+          },
+          "top_3_share_pct": 46.32,
+          "top_to_second_ratio": 1.1,
+          "rankings": [
+            {
+              "category": "SP",
+              "value": 1179247.29,
+              "share_pct": 20.92
+            },
+            {
+              "category": "SP",
+              "value": 1073432.26,
+              "share_pct": 19.05
+            },
+            {
+              "category": "RJ",
+              "value": 357857.69,
+              "share_pct": 6.35
+            },
+            {
+              "category": "RJ",
+              "value": 353052.1,
+              "share_pct": 6.26
+            },
+            {
+              "category": "MG",
+              "value": 342776.7,
+              "share_pct": 6.08
+            },
+            {
+              "category": "MG",
+              "value": 321126.96,
+              "share_pct": 5.7
+            },
+            {
+              "category": "PR",
+              "value": 155489.3,
+              "share_pct": 2.76
+            },
+            {
+              "category": "RS",
+              "value": 152824.24,
+              "share_pct": 2.71
+            },
+            {
+              "category": "RS",
+              "value": 147435.52,
+              "share_pct": 2.62
+            },
+            {
+              "category": "PR",
+              "value": 141628.66,
+              "share_pct": 2.51
+            }
+          ]
+        },
+        "trend_analysis": {
+          "has_trend": true,
+          "period_column": "quarter_label",
+          "metric_column": "merchandise_revenue",
+          "trend_direction": "strong_growth",
+          "total_periods": 54,
+          "overall_growth_pct": 837.05,
+          "peak_period": "2018-Q2",
+          "peak_value": 1179247.29,
+          "trough_period": "2018-Q1",
+          "trough_value": 1182.57,
+          "period_metrics": [
+            {
+              "period": "2018-Q1",
+              "value": 1182.57,
+              "pct_change": 0.0
+            },
+            {
+              "period": "2018-Q1",
+              "value": 26092.93,
+              "pct_change": 2106.46
+            },
+            {
+              "period": "2018-Q1",
+              "value": 29086.12,
+              "pct_change": 11.47
+            },
+            {
+              "period": "2018-Q1",
+              "value": 10070.25,
+              "pct_change": -65.38
+            },
+            {
+              "period": "2018-Q1",
+              "value": 17638.09,
+              "pct_change": 75.15
+            },
+            {
+              "period": "2018-Q1",
+              "value": 55193.55,
+              "pct_change": 212.92
+            },
+            {
+              "period": "2018-Q1",
+              "value": 17806.17,
+              "pct_change": -67.74
+            },
+            {
+              "period": "2018-Q1",
+              "value": 141628.66,
+              "pct_change": 695.39
+            },
+            {
+              "period": "2018-Q1",
+              "value": 357857.69,
+              "pct_change": 152.67
+            },
+            {
+              "period": "2018-Q1",
+              "value": 16396.44,
+              "pct_change": -95.42
+            },
+            {
+              "period": "2018-Q1",
+              "value": 6593.03,
+              "pct_change": -59.79
+            },
+            {
+              "period": "2018-Q1",
+              "value": 2662.84,
+              "pct_change": -59.61
+            },
+            {
+              "period": "2018-Q1",
+              "value": 152824.24,
+              "pct_change": 5639.14
+            },
+            {
+              "period": "2018-Q1",
+              "value": 107778.82,
+              "pct_change": -29.48
+            },
+            {
+              "period": "2018-Q1",
+              "value": 10105.03,
+              "pct_change": -90.62
+            },
+            {
+              "period": "2018-Q1",
+              "value": 1073432.26,
+              "pct_change": 10522.75
+            },
+            {
+              "period": "2018-Q1",
+              "value": 342776.7,
+              "pct_change": -68.07
+            },
+            {
+              "period": "2018-Q1",
+              "value": 27016.06,
+              "pct_change": -92.12
+            },
+            {
+              "period": "2018-Q1",
+              "value": 36266.95,
+              "pct_change": 34.24
+            },
+            {
+              "period": "2018-Q1",
+              "value": 106023.7,
+              "pct_change": 192.34
+            },
+            {
+              "period": "2018-Q1",
+              "value": 3936.96,
+              "pct_change": -96.29
+            },
+            {
+              "period": "2018-Q1",
+              "value": 43329.61,
+              "pct_change": 1000.59
+            },
+            {
+              "period": "2018-Q1",
+              "value": 6072.43,
+              "pct_change": -85.99
+            },
+            {
+              "period": "2018-Q1",
+              "value": 16723.25,
+              "pct_change": 175.4
+            },
+            {
+              "period": "2018-Q1",
+              "value": 59897.77,
+              "pct_change": 258.17
+            },
+            {
+              "period": "2018-Q1",
+              "value": 54147.99,
+              "pct_change": -9.6
+            },
+            {
+              "period": "2018-Q1",
+              "value": 54882.4,
+              "pct_change": 1.36
+            },
+            {
+              "period": "2018-Q2",
+              "value": 8142.69,
+              "pct_change": -85.16
+            },
+            {
+              "period": "2018-Q2",
+              "value": 113084.78,
+              "pct_change": 1288.79
+            },
+            {
+              "period": "2018-Q2",
+              "value": 13493.92,
+              "pct_change": -88.07
+            },
+            {
+              "period": "2018-Q2",
+              "value": 16798.21,
+              "pct_change": 24.49
+            },
+            {
+              "period": "2018-Q2",
+              "value": 147435.52,
+              "pct_change": 777.69
+            },
+            {
+              "period": "2018-Q2",
+              "value": 2215.77,
+              "pct_change": -98.5
+            },
+            {
+              "period": "2018-Q2",
+              "value": 2134.54,
+              "pct_change": -3.67
+            },
+            {
+              "period": "2018-Q2",
+              "value": 1179247.29,
+              "pct_change": 55145.97
+            },
+            {
+              "period": "2018-Q2",
+              "value": 3404.31,
+              "pct_change": -99.71
+            },
+            {
+              "period": "2018-Q2",
+              "value": 7676.58,
+              "pct_change": 125.5
+            },
+            {
+              "period": "2018-Q2",
+              "value": 1945.86,
+              "pct_change": -74.65
+            },
+            {
+              "period": "2018-Q2",
+              "value": 20993.45,
+              "pct_change": 978.88
+            },
+            {
+              "period": "2018-Q2",
+              "value": 57639.74,
+              "pct_change": 174.56
+            },
+            {
+              "period": "2018-Q2",
+              "value": 155489.3,
+              "pct_change": 169.76
+            },
+            {
+              "period": "2018-Q2",
+              "value": 102211.26,
+              "pct_change": -34.26
+            },
+            {
+              "period": "2018-Q2",
+              "value": 22466.33,
+              "pct_change": -78.02
+            },
+            {
+              "period": "2018-Q2",
+              "value": 46228.27,
+              "pct_change": 105.77
+            },
+            {
+              "period": "2018-Q2",
+              "value": 45844.86,
+              "pct_change": -0.83
+            },
+            {
+              "period": "2018-Q2",
+              "value": 22267.41,
+              "pct_change": -51.43
+            },
+            {
+              "period": "2018-Q2",
+              "value": 28463.61,
+              "pct_change": 27.83
+            },
+            {
+              "period": "2018-Q2",
+              "value": 64259.71,
+              "pct_change": 125.76
+            },
+            {
+              "period": "2018-Q2",
+              "value": 34141.53,
+              "pct_change": -46.87
+            },
+            {
+              "period": "2018-Q2",
+              "value": 24744.15,
+              "pct_change": -27.52
+            },
+            {
+              "period": "2018-Q2",
+              "value": 52700.36,
+              "pct_change": 112.98
+            },
+            {
+              "period": "2018-Q2",
+              "value": 321126.96,
+              "pct_change": 509.34
+            },
+            {
+              "period": "2018-Q2",
+              "value": 353052.1,
+              "pct_change": 9.94
+            },
+            {
+              "period": "2018-Q2",
+              "value": 11081.23,
+              "pct_change": -96.86
+            }
+          ]
+        },
+        "anomalies": [
+          {
+            "column": "merchandise_revenue",
+            "value": 342776.7,
+            "label": "MG",
+            "type": "high_outlier",
+            "description": "Value 342776.7 in 'merchandise_revenue' exceeds upper bound (214281.83)."
+          },
+          {
+            "column": "merchandise_revenue",
+            "value": 321126.96,
+            "label": "MG",
+            "type": "high_outlier",
+            "description": "Value 321126.96 in 'merchandise_revenue' exceeds upper bound (214281.83)."
+          },
+          {
+            "column": "merchandise_revenue",
+            "value": 357857.69,
+            "label": "RJ",
+            "type": "high_outlier",
+            "description": "Value 357857.69 in 'merchandise_revenue' exceeds upper bound (214281.83)."
+          },
+          {
+            "column": "merchandise_revenue",
+            "value": 353052.1,
+            "label": "RJ",
+            "type": "high_outlier",
+            "description": "Value 353052.1 in 'merchandise_revenue' exceeds upper bound (214281.83)."
+          },
+          {
+            "column": "merchandise_revenue",
+            "value": 1073432.26,
+            "label": "SP",
+            "type": "high_outlier",
+            "description": "Value 1073432.26 in 'merchandise_revenue' exceeds upper bound (214281.83)."
+          },
+          {
+            "column": "merchandise_revenue",
+            "value": 1179247.29,
+            "label": "SP",
+            "type": "high_outlier",
+            "description": "Value 1179247.29 in 'merchandise_revenue' exceeds upper bound (214281.83)."
+          }
+        ],
+        "missing_values": {
+          "dimension_value": {
+            "null_count": 0,
+            "null_pct": 0.0
+          },
+          "quarter_label": {
+            "null_count": 0,
+            "null_pct": 0.0
+          },
+          "merchandise_revenue": {
+            "null_count": 0,
+            "null_pct": 0.0
+          }
+        }
+      },
+      "contribution_analysis": {
+        "dimension": "customer_state",
+        "previous_period": "2018-Q1",
+        "current_period": "2018-Q2",
+        "previous_total": 2777422.51,
+        "current_total": 2858289.74,
+        "overall_change": 80867.23,
+        "overall_pct_change": 2.91,
+        "sum_of_group_changes": 80867.23,
+        "reconciliation_delta": 0.0,
+        "reconciled": true,
+        "ranking_rule": "Ranked by absolute magnitude of change (|current_value - previous_value|) descending",
+        "top_contributors": [
+          {
+            "group": "SP",
+            "previous_value": 1073432.26,
+            "current_value": 1179247.29,
+            "absolute_change": 105815.03,
+            "pct_change": 9.86,
+            "contribution_to_net_change_pct": 130.85,
+            "current_share_pct": 41.26,
+            "status": "continuing"
+          },
+          {
+            "group": "MG",
+            "previous_value": 342776.7,
+            "current_value": 321126.96,
+            "absolute_change": -21649.74,
+            "pct_change": -6.32,
+            "contribution_to_net_change_pct": -26.77,
+            "current_share_pct": 11.23,
+            "status": "continuing"
+          },
+          {
+            "group": "PR",
+            "previous_value": 141628.66,
+            "current_value": 155489.3,
+            "absolute_change": 13860.64,
+            "pct_change": 9.79,
+            "contribution_to_net_change_pct": 17.14,
+            "current_share_pct": 5.44,
+            "status": "continuing"
+          },
+          {
+            "group": "PE",
+            "previous_value": 55193.55,
+            "current_value": 46228.27,
+            "absolute_change": -8965.28,
+            "pct_change": -16.24,
+            "contribution_to_net_change_pct": -11.09,
+            "current_share_pct": 1.62,
+            "status": "continuing"
+          },
+          {
+            "group": "PA",
+            "previous_value": 36266.95,
+            "current_value": 28463.61,
+            "absolute_change": -7803.34,
+            "pct_change": -21.52,
+            "contribution_to_net_change_pct": -9.65,
+            "current_share_pct": 1.0,
+            "status": "continuing"
+          }
+        ],
+        "all_groups": [
+          {
+            "group": "SP",
+            "previous_value": 1073432.26,
+            "current_value": 1179247.29,
+            "absolute_change": 105815.03,
+            "pct_change": 9.86,
+            "contribution_to_net_change_pct": 130.85,
+            "current_share_pct": 41.26,
+            "status": "continuing"
+          },
+          {
+            "group": "MG",
+            "previous_value": 342776.7,
+            "current_value": 321126.96,
+            "absolute_change": -21649.74,
+            "pct_change": -6.32,
+            "contribution_to_net_change_pct": -26.77,
+            "current_share_pct": 11.23,
+            "status": "continuing"
+          },
+          {
+            "group": "PR",
+            "previous_value": 141628.66,
+            "current_value": 155489.3,
+            "absolute_change": 13860.64,
+            "pct_change": 9.79,
+            "contribution_to_net_change_pct": 17.14,
+            "current_share_pct": 5.44,
+            "status": "continuing"
+          },
+          {
+            "group": "PE",
+            "previous_value": 55193.55,
+            "current_value": 46228.27,
+            "absolute_change": -8965.28,
+            "pct_change": -16.24,
+            "contribution_to_net_change_pct": -11.09,
+            "current_share_pct": 1.62,
+            "status": "continuing"
+          },
+          {
+            "group": "PA",
+            "previous_value": 36266.95,
+            "current_value": 28463.61,
+            "absolute_change": -7803.34,
+            "pct_change": -21.52,
+            "contribution_to_net_change_pct": -9.65,
+            "current_share_pct": 1.0,
+            "status": "continuing"
+          },
+          {
+            "group": "MA",
+            "previous_value": 27016.06,
+            "current_value": 20993.45,
+            "absolute_change": -6022.61,
+            "pct_change": -22.29,
+            "contribution_to_net_change_pct": -7.45,
+            "current_share_pct": 0.73,
+            "status": "continuing"
+          },
+          {
+            "group": "RS",
+            "previous_value": 152824.24,
+            "current_value": 147435.52,
+            "absolute_change": -5388.72,
+            "pct_change": -3.53,
+            "contribution_to_net_change_pct": -6.66,
+            "current_share_pct": 5.16,
+            "status": "continuing"
+          },
+          {
+            "group": "SC",
+            "previous_value": 107778.82,
+            "current_value": 113084.78,
+            "absolute_change": 5305.96,
+            "pct_change": 4.92,
+            "contribution_to_net_change_pct": 6.56,
+            "current_share_pct": 3.96,
+            "status": "continuing"
+          },
+          {
+            "group": "MT",
+            "previous_value": 29086.12,
+            "current_value": 34141.53,
+            "absolute_change": 5055.41,
+            "pct_change": 17.38,
+            "contribution_to_net_change_pct": 6.25,
+            "current_share_pct": 1.19,
+            "status": "continuing"
+          },
+          {
+            "group": "RJ",
+            "previous_value": 357857.69,
+            "current_value": 353052.1,
+            "absolute_change": -4805.59,
+            "pct_change": -1.34,
+            "contribution_to_net_change_pct": -5.94,
+            "current_share_pct": 12.35,
+            "status": "continuing"
+          },
+          {
+            "group": "PI",
+            "previous_value": 17806.17,
+            "current_value": 22466.33,
+            "absolute_change": 4660.16,
+            "pct_change": 26.17,
+            "contribution_to_net_change_pct": 5.76,
+            "current_share_pct": 0.79,
+            "status": "continuing"
+          },
+          {
+            "group": "PB",
+            "previous_value": 17638.09,
+            "current_value": 22267.41,
+            "absolute_change": 4629.32,
+            "pct_change": 26.25,
+            "contribution_to_net_change_pct": 5.72,
+            "current_share_pct": 0.78,
+            "status": "continuing"
+          },
+          {
+            "group": "DF",
+            "previous_value": 59897.77,
+            "current_value": 64259.71,
+            "absolute_change": 4361.94,
+            "pct_change": 7.28,
+            "contribution_to_net_change_pct": 5.39,
+            "current_share_pct": 2.25,
+            "status": "continuing"
+          },
+          {
+            "group": "BA",
+            "previous_value": 106023.7,
+            "current_value": 102211.26,
+            "absolute_change": -3812.44,
+            "pct_change": -3.6,
+            "contribution_to_net_change_pct": -4.71,
+            "current_share_pct": 3.58,
+            "status": "continuing"
+          },
+          {
+            "group": "GO",
+            "previous_value": 54147.99,
+            "current_value": 57639.74,
+            "absolute_change": 3491.75,
+            "pct_change": 6.45,
+            "contribution_to_net_change_pct": 4.32,
+            "current_share_pct": 2.02,
+            "status": "continuing"
+          },
+          {
+            "group": "AL",
+            "previous_value": 16723.25,
+            "current_value": 13493.92,
+            "absolute_change": -3229.33,
+            "pct_change": -19.31,
+            "contribution_to_net_change_pct": -3.99,
+            "current_share_pct": 0.47,
+            "status": "continuing"
+          },
+          {
+            "group": "AM",
+            "previous_value": 6072.43,
+            "current_value": 3404.31,
+            "absolute_change": -2668.12,
+            "pct_change": -43.94,
+            "contribution_to_net_change_pct": -3.3,
+            "current_share_pct": 0.12,
+            "status": "continuing"
+          },
+          {
+            "group": "CE",
+            "previous_value": 43329.61,
+            "current_value": 45844.86,
+            "absolute_change": 2515.25,
+            "pct_change": 5.8,
+            "contribution_to_net_change_pct": 3.11,
+            "current_share_pct": 1.6,
+            "status": "continuing"
+          },
+          {
+            "group": "ES",
+            "previous_value": 54882.4,
+            "current_value": 52700.36,
+            "absolute_change": -2182.04,
+            "pct_change": -3.98,
+            "contribution_to_net_change_pct": -2.7,
+            "current_share_pct": 1.84,
+            "status": "continuing"
+          },
+          {
+            "group": "AP",
+            "previous_value": 3936.96,
+            "current_value": 1945.86,
+            "absolute_change": -1991.1,
+            "pct_change": -50.57,
+            "contribution_to_net_change_pct": -2.46,
+            "current_share_pct": 0.07,
+            "status": "continuing"
+          },
+          {
+            "group": "SE",
+            "previous_value": 10105.03,
+            "current_value": 8142.69,
+            "absolute_change": -1962.34,
+            "pct_change": -19.42,
+            "contribution_to_net_change_pct": -2.43,
+            "current_share_pct": 0.28,
+            "status": "continuing"
+          },
+          {
+            "group": "MS",
+            "previous_value": 26092.93,
+            "current_value": 24744.15,
+            "absolute_change": -1348.78,
+            "pct_change": -5.17,
+            "contribution_to_net_change_pct": -1.67,
+            "current_share_pct": 0.87,
+            "status": "continuing"
+          },
+          {
+            "group": "RO",
+            "previous_value": 6593.03,
+            "current_value": 7676.58,
+            "absolute_change": 1083.55,
+            "pct_change": 16.43,
+            "contribution_to_net_change_pct": 1.34,
+            "current_share_pct": 0.27,
+            "status": "continuing"
+          },
+          {
+            "group": "AC",
+            "previous_value": 1182.57,
+            "current_value": 2215.77,
+            "absolute_change": 1033.2,
+            "pct_change": 87.37,
+            "contribution_to_net_change_pct": 1.28,
+            "current_share_pct": 0.08,
+            "status": "continuing"
+          },
+          {
+            "group": "TO",
+            "previous_value": 10070.25,
+            "current_value": 11081.23,
+            "absolute_change": 1010.98,
+            "pct_change": 10.04,
+            "contribution_to_net_change_pct": 1.25,
+            "current_share_pct": 0.39,
+            "status": "continuing"
+          },
+          {
+            "group": "RR",
+            "previous_value": 2662.84,
+            "current_value": 2134.54,
+            "absolute_change": -528.3,
+            "pct_change": -19.84,
+            "contribution_to_net_change_pct": -0.65,
+            "current_share_pct": 0.07,
+            "status": "continuing"
+          },
+          {
+            "group": "RN",
+            "previous_value": 16396.44,
+            "current_value": 16798.21,
+            "absolute_change": 401.77,
+            "pct_change": 2.45,
+            "contribution_to_net_change_pct": 0.5,
+            "current_share_pct": 0.59,
+            "status": "continuing"
+          }
+        ],
+        "missing_or_unattributed_count": 0
+      },
+      "chart_configs": [
+        {
+          "chart_type": "bar",
+          "title": "Merchandise Revenue Comparison (2018-Q1 vs 2018-Q2)",
+          "x_axis": "quarter_label",
+          "y_axis": "merchandise_revenue",
+          "labels": [
+            "2018-Q1",
+            "2018-Q2"
+          ],
+          "series": [
+            {
+              "key": "merchandise_revenue",
+              "name": "Merchandise Revenue (BRL)",
+              "color": "#2563EB"
+            }
+          ],
+          "data": [
+            {
+              "quarter_label": "2018-Q1",
+              "merchandise_revenue": 2777422.51
+            },
+            {
+              "quarter_label": "2018-Q2",
+              "merchandise_revenue": 2858289.74
+            }
+          ],
+          "available_chart_types": [
+            "bar",
+            "line"
+          ],
+          "unit": "BRL"
+        },
+        {
+          "chart_type": "bar",
+          "title": "Top 5 customer_state Contributors to Revenue Change",
+          "x_axis": "group",
+          "y_axis": "absolute_change",
+          "labels": [
+            "SP",
+            "MG",
+            "PR",
+            "PE",
+            "PA"
+          ],
+          "series": [
+            {
+              "key": "previous_value",
+              "name": "2018-Q1 (BRL)",
+              "color": "#94A3B8"
+            },
+            {
+              "key": "current_value",
+              "name": "2018-Q2 (BRL)",
+              "color": "#2563EB"
+            },
+            {
+              "key": "absolute_change",
+              "name": "Net Change (BRL)",
+              "color": "#F59E0B"
+            }
+          ],
+          "data": [
+            {
+              "group": "SP",
+              "previous_value": 1073432.26,
+              "current_value": 1179247.29,
+              "absolute_change": 105815.03
+            },
+            {
+              "group": "MG",
+              "previous_value": 342776.7,
+              "current_value": 321126.96,
+              "absolute_change": -21649.74
+            },
+            {
+              "group": "PR",
+              "previous_value": 141628.66,
+              "current_value": 155489.3,
+              "absolute_change": 13860.64
+            },
+            {
+              "group": "PE",
+              "previous_value": 55193.55,
+              "current_value": 46228.27,
+              "absolute_change": -8965.28
+            },
+            {
+              "group": "PA",
+              "previous_value": 36266.95,
+              "current_value": 28463.61,
+              "absolute_change": -7803.34
+            }
+          ],
+          "available_chart_types": [
+            "bar"
+          ],
+          "unit": "BRL"
+        }
+      ],
+      "evidence_records": [
+        {
+          "evidence_id": "ev_cc680a90",
+          "run_id": "run_300a8041a26c",
+          "step_id": "step_2",
+          "result_id": "res_916608f4",
+          "metric_id": "merchandise_revenue",
+          "metric_version": "2.0.0",
+          "dataset_version": "1.0.0",
+          "catalog_version": "2.0.0",
+          "source_cell": "period_totals[2018-Q1].merchandise_revenue",
+          "source_value": 2777422.51,
+          "applied_filters": {
+            "q1_label": "2018-Q1",
+            "q1_start": "2018-01-01 00:00:00",
+            "q1_end": "2018-04-01 00:00:00",
+            "q2_label": "2018-Q2",
+            "q2_start": "2018-04-01 00:00:00",
+            "q2_end": "2018-07-01 00:00:00"
+          },
+          "time_period": "2018-Q1",
+          "comparison_period": "2018-Q2",
+          "calculation_method": "ROUND(SUM(order_items.price), 2)",
+          "unit": "BRL",
+          "sql_statement": "SELECT\n            CASE\n                WHEN o.order_purchase_timestamp >= CAST(%(q1_start)s AS TIMESTAMP) AND o.order_purchase_timestamp < CAST(%(q1_end)s AS TIMESTAMP) THEN %(q1_label)s\n                ELSE %(q2_label)s\n            END AS quarter_label,\n            COUNT(DISTINCT o.order_id) AS total_orders,\n            ROUND(SUM(oi.price)::numeric, 2) AS merchandise_revenue\n        FROM orders o\n        JOIN order_items oi ON o.order_id = oi.order_id\n        WHERE (o.order_purchase_timestamp >= CAST(%(q1_start)s AS TIMESTAMP) AND o.order_purchase_timestamp < CAST(%(q1_end)s AS TIMESTAMP))\n           OR (o.order_purchase_timestamp >= CAST(%(q2_start)s AS TIMESTAMP) AND o.order_purchase_timestamp < CAST(%(q2_end)s AS TIMESTAMP))\n        GROUP BY 1\n        ORDER BY 1",
+          "executed_at": "2026-12-17T03:37:49.090099+00:00"
+        },
+        {
+          "evidence_id": "ev_93f680fc",
+          "run_id": "run_300a8041a26c",
+          "step_id": "step_2",
+          "result_id": "res_916608f4",
+          "metric_id": "merchandise_revenue",
+          "metric_version": "2.0.0",
+          "dataset_version": "1.0.0",
+          "catalog_version": "2.0.0",
+          "source_cell": "period_totals[2018-Q2].merchandise_revenue",
+          "source_value": 2858289.74,
+          "applied_filters": {
+            "q1_label": "2018-Q1",
+            "q1_start": "2018-01-01 00:00:00",
+            "q1_end": "2018-04-01 00:00:00",
+            "q2_label": "2018-Q2",
+            "q2_start": "2018-04-01 00:00:00",
+            "q2_end": "2018-07-01 00:00:00"
+          },
+          "time_period": "2018-Q2",
+          "comparison_period": "2018-Q1",
+          "calculation_method": "ROUND(SUM(order_items.price), 2)",
+          "unit": "BRL",
+          "sql_statement": "SELECT\n            CASE\n                WHEN o.order_purchase_timestamp >= CAST(%(q1_start)s AS TIMESTAMP) AND o.order_purchase_timestamp < CAST(%(q1_end)s AS TIMESTAMP) THEN %(q1_label)s\n                ELSE %(q2_label)s\n            END AS quarter_label,\n            COUNT(DISTINCT o.order_id) AS total_orders,\n            ROUND(SUM(oi.price)::numeric, 2) AS merchandise_revenue\n        FROM orders o\n        JOIN order_items oi ON o.order_id = oi.order_id\n        WHERE (o.order_purchase_timestamp >= CAST(%(q1_start)s AS TIMESTAMP) AND o.order_purchase_timestamp < CAST(%(q1_end)s AS TIMESTAMP))\n           OR (o.order_purchase_timestamp >= CAST(%(q2_start)s AS TIMESTAMP) AND o.order_purchase_timestamp < CAST(%(q2_end)s AS TIMESTAMP))\n        GROUP BY 1\n        ORDER BY 1",
+          "executed_at": "2026-12-17T03:37:49.090099+00:00"
+        },
+        {
+          "evidence_id": "ev_da066f52",
+          "run_id": "run_300a8041a26c",
+          "step_id": "step_3",
+          "result_id": "res_5f5c0a99",
+          "metric_id": "merchandise_revenue",
+          "metric_version": "2.0.0",
+          "dataset_version": "1.0.0",
+          "catalog_version": "2.0.0",
+          "source_cell": "customer_state[SP].absolute_change",
+          "source_value": {
+            "previous_value": 1073432.26,
+            "current_value": 1179247.29,
+            "absolute_change": 105815.03,
+            "pct_change": 9.86,
+            "contribution_to_net_change_pct": 130.85
+          },
+          "applied_filters": {
+            "q1_label": "2018-Q1",
+            "q1_start": "2018-01-01 00:00:00",
+            "q1_end": "2018-04-01 00:00:00",
+            "q2_label": "2018-Q2",
+            "q2_start": "2018-04-01 00:00:00",
+            "q2_end": "2018-07-01 00:00:00"
+          },
+          "time_period": "2018-Q2",
+          "comparison_period": "2018-Q1",
+          "calculation_method": "group_change = current - previous (Ranked by absolute magnitude of change (|current_value - previous_value|) descending)",
+          "unit": "BRL",
+          "sql_statement": "SELECT\n                COALESCE(c.customer_state, 'UNKNOWN') AS dimension_value,\n                CASE\n                    WHEN o.order_purchase_timestamp >= CAST(%(q1_start)s AS TIMESTAMP) AND o.order_purchase_timestamp < CAST(%(q1_end)s AS TIMESTAMP) THEN %(q1_label)s\n                    ELSE %(q2_label)s\n                END AS quarter_label,\n                ROUND(SUM(oi.price)::numeric, 2) AS merchandise_revenue\n            FROM orders o\n            LEFT JOIN customers c ON o.customer_id = c.customer_id\n            JOIN order_items oi ON o.order_id = oi.order_id\n            WHERE (o.order_purchase_timestamp >= CAST(%(q1_start)s AS TIMESTAMP) AND o.order_purchase_timestamp < CAST(%(q1_end)s AS TIMESTAMP))\n               OR (o.order_purchase_timestamp >= CAST(%(q2_start)s AS TIMESTAMP) AND o.order_purchase_timestamp < CAST(%(q2_end)s AS TIMESTAMP))\n            GROUP BY 1, 2\n            ORDER BY 1, 2",
+          "executed_at": "2026-12-17T03:37:49.415021+00:00"
+        },
+        {
+          "evidence_id": "ev_fcdeb762",
+          "run_id": "run_300a8041a26c",
+          "step_id": "step_3",
+          "result_id": "res_5f5c0a99",
+          "metric_id": "merchandise_revenue",
+          "metric_version": "2.0.0",
+          "dataset_version": "1.0.0",
+          "catalog_version": "2.0.0",
+          "source_cell": "customer_state[MG].absolute_change",
+          "source_value": {
+            "previous_value": 342776.7,
+            "current_value": 321126.96,
+            "absolute_change": -21649.74,
+            "pct_change": -6.32,
+            "contribution_to_net_change_pct": -26.77
+          },
+          "applied_filters": {
+            "q1_label": "2018-Q1",
+            "q1_start": "2018-01-01 00:00:00",
+            "q1_end": "2018-04-01 00:00:00",
+            "q2_label": "2018-Q2",
+            "q2_start": "2018-04-01 00:00:00",
+            "q2_end": "2018-07-01 00:00:00"
+          },
+          "time_period": "2018-Q2",
+          "comparison_period": "2018-Q1",
+          "calculation_method": "group_change = current - previous (Ranked by absolute magnitude of change (|current_value - previous_value|) descending)",
+          "unit": "BRL",
+          "sql_statement": "SELECT\n                COALESCE(c.customer_state, 'UNKNOWN') AS dimension_value,\n                CASE\n                    WHEN o.order_purchase_timestamp >= CAST(%(q1_start)s AS TIMESTAMP) AND o.order_purchase_timestamp < CAST(%(q1_end)s AS TIMESTAMP) THEN %(q1_label)s\n                    ELSE %(q2_label)s\n                END AS quarter_label,\n                ROUND(SUM(oi.price)::numeric, 2) AS merchandise_revenue\n            FROM orders o\n            LEFT JOIN customers c ON o.customer_id = c.customer_id\n            JOIN order_items oi ON o.order_id = oi.order_id\n            WHERE (o.order_purchase_timestamp >= CAST(%(q1_start)s AS TIMESTAMP) AND o.order_purchase_timestamp < CAST(%(q1_end)s AS TIMESTAMP))\n               OR (o.order_purchase_timestamp >= CAST(%(q2_start)s AS TIMESTAMP) AND o.order_purchase_timestamp < CAST(%(q2_end)s AS TIMESTAMP))\n            GROUP BY 1, 2\n            ORDER BY 1, 2",
+          "executed_at": "2026-12-17T03:37:49.415021+00:00"
+        },
+        {
+          "evidence_id": "ev_1b2cabdf",
+          "run_id": "run_300a8041a26c",
+          "step_id": "step_3",
+          "result_id": "res_5f5c0a99",
+          "metric_id": "merchandise_revenue",
+          "metric_version": "2.0.0",
+          "dataset_version": "1.0.0",
+          "catalog_version": "2.0.0",
+          "source_cell": "customer_state[PR].absolute_change",
+          "source_value": {
+            "previous_value": 141628.66,
+            "current_value": 155489.3,
+            "absolute_change": 13860.64,
+            "pct_change": 9.79,
+            "contribution_to_net_change_pct": 17.14
+          },
+          "applied_filters": {
+            "q1_label": "2018-Q1",
+            "q1_start": "2018-01-01 00:00:00",
+            "q1_end": "2018-04-01 00:00:00",
+            "q2_label": "2018-Q2",
+            "q2_start": "2018-04-01 00:00:00",
+            "q2_end": "2018-07-01 00:00:00"
+          },
+          "time_period": "2018-Q2",
+          "comparison_period": "2018-Q1",
+          "calculation_method": "group_change = current - previous (Ranked by absolute magnitude of change (|current_value - previous_value|) descending)",
+          "unit": "BRL",
+          "sql_statement": "SELECT\n                COALESCE(c.customer_state, 'UNKNOWN') AS dimension_value,\n                CASE\n                    WHEN o.order_purchase_timestamp >= CAST(%(q1_start)s AS TIMESTAMP) AND o.order_purchase_timestamp < CAST(%(q1_end)s AS TIMESTAMP) THEN %(q1_label)s\n                    ELSE %(q2_label)s\n                END AS quarter_label,\n                ROUND(SUM(oi.price)::numeric, 2) AS merchandise_revenue\n            FROM orders o\n            LEFT JOIN customers c ON o.customer_id = c.customer_id\n            JOIN order_items oi ON o.order_id = oi.order_id\n            WHERE (o.order_purchase_timestamp >= CAST(%(q1_start)s AS TIMESTAMP) AND o.order_purchase_timestamp < CAST(%(q1_end)s AS TIMESTAMP))\n               OR (o.order_purchase_timestamp >= CAST(%(q2_start)s AS TIMESTAMP) AND o.order_purchase_timestamp < CAST(%(q2_end)s AS TIMESTAMP))\n            GROUP BY 1, 2\n            ORDER BY 1, 2",
+          "executed_at": "2026-12-17T03:37:49.415021+00:00"
+        },
+        {
+          "evidence_id": "ev_12d0ffd4",
+          "run_id": "run_300a8041a26c",
+          "step_id": "step_3",
+          "result_id": "res_5f5c0a99",
+          "metric_id": "merchandise_revenue",
+          "metric_version": "2.0.0",
+          "dataset_version": "1.0.0",
+          "catalog_version": "2.0.0",
+          "source_cell": "customer_state[PE].absolute_change",
+          "source_value": {
+            "previous_value": 55193.55,
+            "current_value": 46228.27,
+            "absolute_change": -8965.28,
+            "pct_change": -16.24,
+            "contribution_to_net_change_pct": -11.09
+          },
+          "applied_filters": {
+            "q1_label": "2018-Q1",
+            "q1_start": "2018-01-01 00:00:00",
+            "q1_end": "2018-04-01 00:00:00",
+            "q2_label": "2018-Q2",
+            "q2_start": "2018-04-01 00:00:00",
+            "q2_end": "2018-07-01 00:00:00"
+          },
+          "time_period": "2018-Q2",
+          "comparison_period": "2018-Q1",
+          "calculation_method": "group_change = current - previous (Ranked by absolute magnitude of change (|current_value - previous_value|) descending)",
+          "unit": "BRL",
+          "sql_statement": "SELECT\n                COALESCE(c.customer_state, 'UNKNOWN') AS dimension_value,\n                CASE\n                    WHEN o.order_purchase_timestamp >= CAST(%(q1_start)s AS TIMESTAMP) AND o.order_purchase_timestamp < CAST(%(q1_end)s AS TIMESTAMP) THEN %(q1_label)s\n                    ELSE %(q2_label)s\n                END AS quarter_label,\n                ROUND(SUM(oi.price)::numeric, 2) AS merchandise_revenue\n            FROM orders o\n            LEFT JOIN customers c ON o.customer_id = c.customer_id\n            JOIN order_items oi ON o.order_id = oi.order_id\n            WHERE (o.order_purchase_timestamp >= CAST(%(q1_start)s AS TIMESTAMP) AND o.order_purchase_timestamp < CAST(%(q1_end)s AS TIMESTAMP))\n               OR (o.order_purchase_timestamp >= CAST(%(q2_start)s AS TIMESTAMP) AND o.order_purchase_timestamp < CAST(%(q2_end)s AS TIMESTAMP))\n            GROUP BY 1, 2\n            ORDER BY 1, 2",
+          "executed_at": "2026-12-17T03:37:49.415021+00:00"
+        },
+        {
+          "evidence_id": "ev_4c4592f4",
+          "run_id": "run_300a8041a26c",
+          "step_id": "step_3",
+          "result_id": "res_5f5c0a99",
+          "metric_id": "merchandise_revenue",
+          "metric_version": "2.0.0",
+          "dataset_version": "1.0.0",
+          "catalog_version": "2.0.0",
+          "source_cell": "customer_state[PA].absolute_change",
+          "source_value": {
+            "previous_value": 36266.95,
+            "current_value": 28463.61,
+            "absolute_change": -7803.34,
+            "pct_change": -21.52,
+            "contribution_to_net_change_pct": -9.65
+          },
+          "applied_filters": {
+            "q1_label": "2018-Q1",
+            "q1_start": "2018-01-01 00:00:00",
+            "q1_end": "2018-04-01 00:00:00",
+            "q2_label": "2018-Q2",
+            "q2_start": "2018-04-01 00:00:00",
+            "q2_end": "2018-07-01 00:00:00"
+          },
+          "time_period": "2018-Q2",
+          "comparison_period": "2018-Q1",
+          "calculation_method": "group_change = current - previous (Ranked by absolute magnitude of change (|current_value - previous_value|) descending)",
+          "unit": "BRL",
+          "sql_statement": "SELECT\n                COALESCE(c.customer_state, 'UNKNOWN') AS dimension_value,\n                CASE\n                    WHEN o.order_purchase_timestamp >= CAST(%(q1_start)s AS TIMESTAMP) AND o.order_purchase_timestamp < CAST(%(q1_end)s AS TIMESTAMP) THEN %(q1_label)s\n                    ELSE %(q2_label)s\n                END AS quarter_label,\n                ROUND(SUM(oi.price)::numeric, 2) AS merchandise_revenue\n            FROM orders o\n            LEFT JOIN customers c ON o.customer_id = c.customer_id\n            JOIN order_items oi ON o.order_id = oi.order_id\n            WHERE (o.order_purchase_timestamp >= CAST(%(q1_start)s AS TIMESTAMP) AND o.order_purchase_timestamp < CAST(%(q1_end)s AS TIMESTAMP))\n               OR (o.order_purchase_timestamp >= CAST(%(q2_start)s AS TIMESTAMP) AND o.order_purchase_timestamp < CAST(%(q2_end)s AS TIMESTAMP))\n            GROUP BY 1, 2\n            ORDER BY 1, 2",
+          "executed_at": "2026-12-17T03:37:49.415021+00:00"
+        }
+      ],
+      "insights": {
+        "direct_answer": "Comparing 2018-Q1 (R$ 2,777,422.51) to 2018-Q2 (R$ 2,858,289.74), total merchandise revenue increased by R$ 80,867.23 (+2.91%). The top 5 customer_state contributors by absolute change are SP (R$ +105,815.03), MG (R$ -21,649.74), PR (R$ +13,860.64), PE (R$ -8,965.28), PA (R$ -7,803.34).",
+        "executive_summary": "Comparing 2018-Q1 (R$ 2,777,422.51) to 2018-Q2 (R$ 2,858,289.74), total merchandise revenue increased by R$ 80,867.23 (+2.91%). The top 5 customer_state contributors by absolute change are SP (R$ +105,815.03), MG (R$ -21,649.74), PR (R$ +13,860.64), PE (R$ -8,965.28), PA (R$ -7,803.34).",
+        "verified_findings": [
+          {
+            "claim": "Total merchandise revenue moved from R$ 2,777,422.51 in 2018-Q1 to R$ 2,858,289.74 in 2018-Q2 (net change: R$ +80,867.23, +2.91%).",
+            "evidence_ids": [
+              "ev_cc680a90",
+              "ev_93f680fc"
+            ]
+          },
+          {
+            "claim": "SP: R$ 1,073,432.26 -> R$ 1,179,247.29 (change: R$ +105,815.03, +9.86%; 130.85% of net change).",
+            "evidence_ids": [
+              "ev_da066f52"
+            ]
+          },
+          {
+            "claim": "MG: R$ 342,776.70 -> R$ 321,126.96 (change: R$ -21,649.74, -6.32%; -26.77% of net change).",
+            "evidence_ids": [
+              "ev_fcdeb762"
+            ]
+          },
+          {
+            "claim": "PR: R$ 141,628.66 -> R$ 155,489.30 (change: R$ +13,860.64, +9.79%; 17.14% of net change).",
+            "evidence_ids": [
+              "ev_1b2cabdf"
+            ]
+          },
+          {
+            "claim": "PE: R$ 55,193.55 -> R$ 46,228.27 (change: R$ -8,965.28, -16.24%; -11.09% of net change).",
+            "evidence_ids": [
+              "ev_12d0ffd4"
+            ]
+          },
+          {
+            "claim": "PA: R$ 36,266.95 -> R$ 28,463.61 (change: R$ -7,803.34, -21.52%; -9.65% of net change).",
+            "evidence_ids": [
+              "ev_4c4592f4"
+            ]
+          }
+        ],
+        "statistical_observations": [
+          "Reconciliation check: sum of all 27 customer_state changes = R$ +80,867.23 vs overall change R$ +80,867.23 (delta: R$ 0.00, reconciled=True).",
+          "Ranking rule applied: Ranked by absolute magnitude of change (|current_value - previous_value|) descending."
+        ],
+        "possible_explanations": [
+          "Observed quarter-over-quarter shifts reflect differences in order volume and product mix across states; causal drivers (e.g., marketing spend or carrier disruptions) cannot be proven from Olist transactional tables alone."
+        ],
+        "business_recommendations": [
+          "Prioritize regional retention and seller capacity audits in top-impact customer_states (SP, MG, PR).",
+          "Monitor monthly order completeness before comparing recent quarters so truncated tail months (such as 2018-09) do not distort quarter-over-quarter baselines."
+        ],
+        "data_limitations": [
+          "orders: 1 order (2016-09) has no corresponding row in order_payments (99,440 paid vs 99,441 total).",
+          "order_items: 1:N with orders. Never join directly to order_payments without CTE pre-aggregation.",
+          "Incomplete/truncated quarters excluded by complete-quarter policy (requiring 3 months and >=100 orders/month): 2016-Q3, 2016-Q4, 2018-Q3, 2018-Q4."
+        ],
+        "follow_up_questions": [
+          "Which product categories drove the change inside SP?",
+          "How did average order value and freight charges change across those same two quarters?"
+        ],
+        "rejected_claims": []
+      },
+      "data_quality_warnings": [
+        "orders: 1 order (2016-09) has no corresponding row in order_payments (99,440 paid vs 99,441 total).",
+        "order_items: 1:N with orders. Never join directly to order_payments without CTE pre-aggregation.",
+        "Incomplete/truncated quarters excluded by complete-quarter policy (requiring 3 months and >=100 orders/month): 2016-Q3, 2016-Q4, 2018-Q3, 2018-Q4."
+      ],
+      "follow_up_questions": [
+        "Which product categories drove the change inside SP?",
+        "How did average order value and freight charges change across those same two quarters?"
+      ],
+      "stage_telemetry": [
+        {
+          "stage_number": 1,
+          "stage_name": "intent_classifier",
+          "status": "completed",
+          "duration_ms": 0.74,
+          "decision_summary": "Classified intent='contribution_analysis', metrics=['merchandise_revenue'], dims=['customer_state', 'order_quarter'].",
+          "step_ids": [],
+          "retries": 0,
+          "fallback_used": false
+        },
+        {
+          "stage_number": 2,
+          "stage_name": "semantic_schema_discovery",
+          "status": "completed",
+          "duration_ms": 930.96,
+          "decision_summary": "Pinned dataset v1.0.0, catalog v2.0.0; tables=['orders', 'order_items', 'customers'].",
+          "step_ids": [],
+          "retries": 0,
+          "fallback_used": false
+        },
+        {
+          "stage_number": 3,
+          "stage_name": "investigation_planner",
+          "status": "completed",
+          "duration_ms": 0.37,
+          "decision_summary": "Built deterministic_template plan (3 step(s)).",
+          "step_ids": [
+            "step_1",
+            "step_2",
+            "step_3"
+          ],
+          "retries": 0,
+          "fallback_used": false
+        },
+        {
+          "stage_number": 4,
+          "stage_name": "sql_generation",
+          "status": "completed",
+          "duration_ms": 1026.31,
+          "decision_summary": "Prepared SQL for 3 step(s); fallback_used=True.",
+          "step_ids": [
+            "step_1",
+            "step_2",
+            "step_3"
+          ],
+          "retries": 0,
+          "fallback_used": true
+        },
+        {
+          "stage_number": 5,
+          "stage_name": "deterministic_validation",
+          "status": "completed",
+          "duration_ms": 1.0,
+          "decision_summary": "SQLGlot + cardinality validation passed=True across 3 step(s).",
+          "step_ids": [
+            "step_1",
+            "step_2",
+            "step_3"
+          ],
+          "retries": 0,
+          "fallback_used": false
+        },
+        {
+          "stage_number": 6,
+          "stage_name": "secure_execution",
+          "status": "completed",
+          "duration_ms": 1103.51,
+          "decision_summary": "Execution statuses: {'step_1': 'success', 'step_2': 'success', 'step_3': 'success'}",
+          "step_ids": [
+            "step_1",
+            "step_2",
+            "step_3"
+          ],
+          "retries": 0,
+          "fallback_used": false
+        },
+        {
+          "stage_number": 7,
+          "stage_name": "deterministic_statistics",
+          "status": "completed",
+          "duration_ms": 45.97,
+          "decision_summary": "Computed deterministic statistics (reconciled=True).",
+          "step_ids": [],
+          "retries": 0,
+          "fallback_used": false
+        },
+        {
+          "stage_number": 8,
+          "stage_name": "evidence_and_insights",
+          "status": "completed",
+          "duration_ms": 1.99,
+          "decision_summary": "Linked 7 evidence record(s); rejected 0 unverified claim(s).",
+          "step_ids": [],
+          "retries": 0,
+          "fallback_used": false
+        },
+        {
+          "stage_number": 9,
+          "stage_name": "investigation_reporter",
+          "status": "completed",
+          "duration_ms": 0.7,
+          "decision_summary": "Assembled final investigation report with status='completed'.",
+          "step_ids": [],
+          "retries": 0,
+          "fallback_used": false
+        }
+      ],
+      "errors": [],
+      "export_metadata": {
+        "run_id": "run_300a8041a26c",
+        "dataset_version": "1.0.0",
+        "catalog_version": "2.0.0",
+        "generated_at_utc": "2026-12-17T03:37:49.474985+00:00",
+        "steps_succeeded": 3,
+        "steps_total": 3,
+        "retry_count": 0,
+        "gemini_calls": 0,
+        "total_duration_ms": 3110.85
+      },
+      "generated_sql": "SELECT\n                COALESCE(c.customer_state, 'UNKNOWN') AS dimension_value,\n                CASE\n                    WHEN o.order_purchase_timestamp >= CAST(%(q1_start)s AS TIMESTAMP) AND o.order_purchase_timestamp < CAST(%(q1_end)s AS TIMESTAMP) THEN %(q1_label)s\n                    ELSE %(q2_label)s\n                END AS quarter_label,\n                ROUND(SUM(oi.price)::numeric, 2) AS merchandise_revenue\n            FROM orders o\n            LEFT JOIN customers c ON o.customer_id = c.customer_id\n            JOIN order_items oi ON o.order_id = oi.order_id\n            WHERE (o.order_purchase_timestamp >= CAST(%(q1_start)s AS TIMESTAMP) AND o.order_purchase_timestamp < CAST(%(q1_end)s AS TIMESTAMP))\n               OR (o.order_purchase_timestamp >= CAST(%(q2_start)s AS TIMESTAMP) AND o.order_purchase_timestamp < CAST(%(q2_end)s AS TIMESTAMP))\n            GROUP BY 1, 2\n            ORDER BY 1, 2",
+      "records": [
+        {
+          "group": "SP",
+          "previous_value": 1073432.26,
+          "current_value": 1179247.29,
+          "absolute_change": 105815.03,
+          "pct_change": 9.86,
+          "contribution_to_net_change_pct": 130.85,
+          "current_share_pct": 41.26,
+          "status": "continuing"
+        },
+        {
+          "group": "MG",
+          "previous_value": 342776.7,
+          "current_value": 321126.96,
+          "absolute_change": -21649.74,
+          "pct_change": -6.32,
+          "contribution_to_net_change_pct": -26.77,
+          "current_share_pct": 11.23,
+          "status": "continuing"
+        },
+        {
+          "group": "PR",
+          "previous_value": 141628.66,
+          "current_value": 155489.3,
+          "absolute_change": 13860.64,
+          "pct_change": 9.79,
+          "contribution_to_net_change_pct": 17.14,
+          "current_share_pct": 5.44,
+          "status": "continuing"
+        },
+        {
+          "group": "PE",
+          "previous_value": 55193.55,
+          "current_value": 46228.27,
+          "absolute_change": -8965.28,
+          "pct_change": -16.24,
+          "contribution_to_net_change_pct": -11.09,
+          "current_share_pct": 1.62,
+          "status": "continuing"
+        },
+        {
+          "group": "PA",
+          "previous_value": 36266.95,
+          "current_value": 28463.61,
+          "absolute_change": -7803.34,
+          "pct_change": -21.52,
+          "contribution_to_net_change_pct": -9.65,
+          "current_share_pct": 1.0,
+          "status": "continuing"
+        },
+        {
+          "group": "MA",
+          "previous_value": 27016.06,
+          "current_value": 20993.45,
+          "absolute_change": -6022.61,
+          "pct_change": -22.29,
+          "contribution_to_net_change_pct": -7.45,
+          "current_share_pct": 0.73,
+          "status": "continuing"
+        },
+        {
+          "group": "RS",
+          "previous_value": 152824.24,
+          "current_value": 147435.52,
+          "absolute_change": -5388.72,
+          "pct_change": -3.53,
+          "contribution_to_net_change_pct": -6.66,
+          "current_share_pct": 5.16,
+          "status": "continuing"
+        },
+        {
+          "group": "SC",
+          "previous_value": 107778.82,
+          "current_value": 113084.78,
+          "absolute_change": 5305.96,
+          "pct_change": 4.92,
+          "contribution_to_net_change_pct": 6.56,
+          "current_share_pct": 3.96,
+          "status": "continuing"
+        },
+        {
+          "group": "MT",
+          "previous_value": 29086.12,
+          "current_value": 34141.53,
+          "absolute_change": 5055.41,
+          "pct_change": 17.38,
+          "contribution_to_net_change_pct": 6.25,
+          "current_share_pct": 1.19,
+          "status": "continuing"
+        },
+        {
+          "group": "RJ",
+          "previous_value": 357857.69,
+          "current_value": 353052.1,
+          "absolute_change": -4805.59,
+          "pct_change": -1.34,
+          "contribution_to_net_change_pct": -5.94,
+          "current_share_pct": 12.35,
+          "status": "continuing"
+        },
+        {
+          "group": "PI",
+          "previous_value": 17806.17,
+          "current_value": 22466.33,
+          "absolute_change": 4660.16,
+          "pct_change": 26.17,
+          "contribution_to_net_change_pct": 5.76,
+          "current_share_pct": 0.79,
+          "status": "continuing"
+        },
+        {
+          "group": "PB",
+          "previous_value": 17638.09,
+          "current_value": 22267.41,
+          "absolute_change": 4629.32,
+          "pct_change": 26.25,
+          "contribution_to_net_change_pct": 5.72,
+          "current_share_pct": 0.78,
+          "status": "continuing"
+        },
+        {
+          "group": "DF",
+          "previous_value": 59897.77,
+          "current_value": 64259.71,
+          "absolute_change": 4361.94,
+          "pct_change": 7.28,
+          "contribution_to_net_change_pct": 5.39,
+          "current_share_pct": 2.25,
+          "status": "continuing"
+        },
+        {
+          "group": "BA",
+          "previous_value": 106023.7,
+          "current_value": 102211.26,
+          "absolute_change": -3812.44,
+          "pct_change": -3.6,
+          "contribution_to_net_change_pct": -4.71,
+          "current_share_pct": 3.58,
+          "status": "continuing"
+        },
+        {
+          "group": "GO",
+          "previous_value": 54147.99,
+          "current_value": 57639.74,
+          "absolute_change": 3491.75,
+          "pct_change": 6.45,
+          "contribution_to_net_change_pct": 4.32,
+          "current_share_pct": 2.02,
+          "status": "continuing"
+        },
+        {
+          "group": "AL",
+          "previous_value": 16723.25,
+          "current_value": 13493.92,
+          "absolute_change": -3229.33,
+          "pct_change": -19.31,
+          "contribution_to_net_change_pct": -3.99,
+          "current_share_pct": 0.47,
+          "status": "continuing"
+        },
+        {
+          "group": "AM",
+          "previous_value": 6072.43,
+          "current_value": 3404.31,
+          "absolute_change": -2668.12,
+          "pct_change": -43.94,
+          "contribution_to_net_change_pct": -3.3,
+          "current_share_pct": 0.12,
+          "status": "continuing"
+        },
+        {
+          "group": "CE",
+          "previous_value": 43329.61,
+          "current_value": 45844.86,
+          "absolute_change": 2515.25,
+          "pct_change": 5.8,
+          "contribution_to_net_change_pct": 3.11,
+          "current_share_pct": 1.6,
+          "status": "continuing"
+        },
+        {
+          "group": "ES",
+          "previous_value": 54882.4,
+          "current_value": 52700.36,
+          "absolute_change": -2182.04,
+          "pct_change": -3.98,
+          "contribution_to_net_change_pct": -2.7,
+          "current_share_pct": 1.84,
+          "status": "continuing"
+        },
+        {
+          "group": "AP",
+          "previous_value": 3936.96,
+          "current_value": 1945.86,
+          "absolute_change": -1991.1,
+          "pct_change": -50.57,
+          "contribution_to_net_change_pct": -2.46,
+          "current_share_pct": 0.07,
+          "status": "continuing"
+        },
+        {
+          "group": "SE",
+          "previous_value": 10105.03,
+          "current_value": 8142.69,
+          "absolute_change": -1962.34,
+          "pct_change": -19.42,
+          "contribution_to_net_change_pct": -2.43,
+          "current_share_pct": 0.28,
+          "status": "continuing"
+        },
+        {
+          "group": "MS",
+          "previous_value": 26092.93,
+          "current_value": 24744.15,
+          "absolute_change": -1348.78,
+          "pct_change": -5.17,
+          "contribution_to_net_change_pct": -1.67,
+          "current_share_pct": 0.87,
+          "status": "continuing"
+        },
+        {
+          "group": "RO",
+          "previous_value": 6593.03,
+          "current_value": 7676.58,
+          "absolute_change": 1083.55,
+          "pct_change": 16.43,
+          "contribution_to_net_change_pct": 1.34,
+          "current_share_pct": 0.27,
+          "status": "continuing"
+        },
+        {
+          "group": "AC",
+          "previous_value": 1182.57,
+          "current_value": 2215.77,
+          "absolute_change": 1033.2,
+          "pct_change": 87.37,
+          "contribution_to_net_change_pct": 1.28,
+          "current_share_pct": 0.08,
+          "status": "continuing"
+        },
+        {
+          "group": "TO",
+          "previous_value": 10070.25,
+          "current_value": 11081.23,
+          "absolute_change": 1010.98,
+          "pct_change": 10.04,
+          "contribution_to_net_change_pct": 1.25,
+          "current_share_pct": 0.39,
+          "status": "continuing"
+        },
+        {
+          "group": "RR",
+          "previous_value": 2662.84,
+          "current_value": 2134.54,
+          "absolute_change": -528.3,
+          "pct_change": -19.84,
+          "contribution_to_net_change_pct": -0.65,
+          "current_share_pct": 0.07,
+          "status": "continuing"
+        },
+        {
+          "group": "RN",
+          "previous_value": 16396.44,
+          "current_value": 16798.21,
+          "absolute_change": 401.77,
+          "pct_change": 2.45,
+          "contribution_to_net_change_pct": 0.5,
+          "current_share_pct": 0.59,
+          "status": "continuing"
+        }
+      ],
+      "columns": [
+        "group",
+        "previous_value",
+        "current_value",
+        "absolute_change",
+        "pct_change",
+        "contribution_to_net_change_pct",
+        "status"
+      ]
+    },
+    "csv_export_bytes": 1533,
+    "pdf_export_bytes": 5883
+  },
+  "scenario_a_simple": {
+    "duration_ms": 6632.53,
+    "status": "completed",
+    "records": [
+      {
+        "total_merchandise_revenue": 13591643.7
+      }
+    ]
+  },
+  "scenario_b_ambiguous": {
+    "initial_status": "needs_clarification",
+    "clarified_status": "completed"
+  },
+  "scenario_c_unsupported": {
+    "status": "denied",
+    "direct_answer": "The Olist dataset contains item prices and freight charges, but no wholesale cost-of-goods-sold (COGS), operating expenses, or margin data."
+  },
+  "scenario_d_category": {
+    "duration_ms": 1718.76,
+    "status": "completed",
+    "contribution_analysis": {
+      "dimension": "product_category",
+      "previous_period": "2018-Q1",
+      "current_period": "2018-Q2",
+      "previous_total": 2777422.51,
+      "current_total": 2858289.74,
+      "overall_change": 80867.23,
+      "overall_pct_change": 2.91,
+      "sum_of_group_changes": 80867.23,
+      "reconciliation_delta": 0.0,
+      "reconciled": true,
+      "ranking_rule": "Ranked by absolute magnitude of change (|current_value - previous_value|) descending",
+      "top_contributors": [
+        {
+          "group": "computers_accessories",
+          "previous_value": 269786.21,
+          "current_value": 153493.38,
+          "absolute_change": -116292.83,
+          "pct_change": -43.11,
+          "contribution_to_net_change_pct": -143.81,
+          "current_share_pct": 5.37,
+          "status": "continuing"
+        },
+        {
+          "group": "sports_leisure",
+          "previous_value": 252730.45,
+          "current_value": 173043.2,
+          "absolute_change": -79687.25,
+          "pct_change": -31.53,
+          "contribution_to_net_change_pct": -98.54,
+          "current_share_pct": 6.05,
+          "status": "continuing"
+        },
+        {
+          "group": "watches_gifts",
+          "previous_value": 236944.5,
+          "current_value": 303416.79,
+          "absolute_change": 66472.29,
+          "pct_change": 28.05,
+          "contribution_to_net_change_pct": 82.2,
+          "current_share_pct": 10.62,
+          "status": "continuing"
+        },
+        {
+          "group": "housewares",
+          "previous_value": 111041.31,
+          "current_value": 165234.98,
+          "absolute_change": 54193.67,
+          "pct_change": 48.8,
+          "contribution_to_net_change_pct": 67.02,
+          "current_share_pct": 5.78,
+          "status": "continuing"
+        },
+        {
+          "group": "health_beauty",
+          "previous_value": 249500.96,
+          "current_value": 296120.22,
+          "absolute_change": 46619.26,
+          "pct_change": 18.69,
+          "contribution_to_net_change_pct": 57.65,
+          "current_share_pct": 10.36,
+          "status": "continuing"
+        }
+      ],
+      "all_groups": [
+        {
+          "group": "computers_accessories",
+          "previous_value": 269786.21,
+          "current_value": 153493.38,
+          "absolute_change": -116292.83,
+          "pct_change": -43.11,
+          "contribution_to_net_change_pct": -143.81,
+          "current_share_pct": 5.37,
+          "status": "continuing"
+        },
+        {
+          "group": "sports_leisure",
+          "previous_value": 252730.45,
+          "current_value": 173043.2,
+          "absolute_change": -79687.25,
+          "pct_change": -31.53,
+          "contribution_to_net_change_pct": -98.54,
+          "current_share_pct": 6.05,
+          "status": "continuing"
+        },
+        {
+          "group": "watches_gifts",
+          "previous_value": 236944.5,
+          "current_value": 303416.79,
+          "absolute_change": 66472.29,
+          "pct_change": 28.05,
+          "contribution_to_net_change_pct": 82.2,
+          "current_share_pct": 10.62,
+          "status": "continuing"
+        },
+        {
+          "group": "housewares",
+          "previous_value": 111041.31,
+          "current_value": 165234.98,
+          "absolute_change": 54193.67,
+          "pct_change": 48.8,
+          "contribution_to_net_change_pct": 67.02,
+          "current_share_pct": 5.78,
+          "status": "continuing"
+        },
+        {
+          "group": "health_beauty",
+          "previous_value": 249500.96,
+          "current_value": 296120.22,
+          "absolute_change": 46619.26,
+          "pct_change": 18.69,
+          "contribution_to_net_change_pct": 57.65,
+          "current_share_pct": 10.36,
+          "status": "continuing"
+        },
+        {
+          "group": "Unknown",
+          "previous_value": 52626.31,
+          "current_value": 13764.73,
+          "absolute_change": -38861.58,
+          "pct_change": -73.84,
+          "contribution_to_net_change_pct": -48.06,
+          "current_share_pct": 0.48,
+          "status": "continuing"
+        },
+        {
+          "group": "computers",
+          "previous_value": 7450.0,
+          "current_value": 36331.84,
+          "absolute_change": 28881.84,
+          "pct_change": 387.68,
+          "contribution_to_net_change_pct": 35.72,
+          "current_share_pct": 1.27,
+          "status": "continuing"
+        },
+        {
+          "group": "stationery",
+          "previous_value": 66065.75,
+          "current_value": 37483.82,
+          "absolute_change": -28581.93,
+          "pct_change": -43.26,
+          "contribution_to_net_change_pct": -35.34,
+          "current_share_pct": 1.31,
+          "status": "continuing"
+        },
+        {
+          "group": "construction_tools_construction",
+          "previous_value": 29217.53,
+          "current_value": 56990.15,
+          "absolute_change": 27772.62,
+          "pct_change": 95.05,
+          "contribution_to_net_change_pct": 34.34,
+          "current_share_pct": 1.99,
+          "status": "continuing"
+        },
+        {
+          "group": "cool_stuff",
+          "previous_value": 109095.13,
+          "current_value": 84557.88,
+          "absolute_change": -24537.25,
+          "pct_change": -22.49,
+          "contribution_to_net_change_pct": -30.34,
+          "current_share_pct": 2.96,
+          "status": "continuing"
+        },
+        {
+          "group": "home_appliances_2",
+          "previous_value": 23277.13,
+          "current_value": 43495.65,
+          "absolute_change": 20218.52,
+          "pct_change": 86.86,
+          "contribution_to_net_change_pct": 25.0,
+          "current_share_pct": 1.52,
+          "status": "continuing"
+        },
+        {
+          "group": "musical_instruments",
+          "previous_value": 35243.51,
+          "current_value": 54310.3,
+          "absolute_change": 19066.79,
+          "pct_change": 54.1,
+          "contribution_to_net_change_pct": 23.58,
+          "current_share_pct": 1.9,
+          "status": "continuing"
+        },
+        {
+          "group": "baby",
+          "previous_value": 98030.03,
+          "current_value": 114580.56,
+          "absolute_change": 16550.53,
+          "pct_change": 16.88,
+          "contribution_to_net_change_pct": 20.47,
+          "current_share_pct": 4.01,
+          "status": "continuing"
+        },
+        {
+          "group": "small_appliances_home_oven_and_coffee",
+          "previous_value": 11285.79,
+          "current_value": 27641.58,
+          "absolute_change": 16355.79,
+          "pct_change": 144.92,
+          "contribution_to_net_change_pct": 20.23,
+          "current_share_pct": 0.97,
+          "status": "continuing"
+        },
+        {
+          "group": "toys",
+          "previous_value": 60134.56,
+          "current_value": 76341.13,
+          "absolute_change": 16206.57,
+          "pct_change": 26.95,
+          "contribution_to_net_change_pct": 20.04,
+          "current_share_pct": 2.67,
+          "status": "continuing"
+        },
+        {
+          "group": "pet_shop",
+          "previous_value": 34124.68,
+          "current_value": 49978.54,
+          "absolute_change": 15853.86,
+          "pct_change": 46.46,
+          "contribution_to_net_change_pct": 19.6,
+          "current_share_pct": 1.75,
+          "status": "continuing"
+        },
+        {
+          "group": "office_furniture",
+          "previous_value": 69189.81,
+          "current_value": 53926.16,
+          "absolute_change": -15263.65,
+          "pct_change": -22.06,
+          "contribution_to_net_change_pct": -18.87,
+          "current_share_pct": 1.89,
+          "status": "continuing"
+        },
+        {
+          "group": "auto",
+          "previous_value": 122455.15,
+          "current_value": 135964.82,
+          "absolute_change": 13509.67,
+          "pct_change": 11.03,
+          "contribution_to_net_change_pct": 16.71,
+          "current_share_pct": 4.76,
+          "status": "continuing"
+        },
+        {
+          "group": "consoles_games",
+          "previous_value": 32038.43,
+          "current_value": 19806.48,
+          "absolute_change": -12231.95,
+          "pct_change": -38.18,
+          "contribution_to_net_change_pct": -15.13,
+          "current_share_pct": 0.69,
+          "status": "continuing"
+        },
+        {
+          "group": "home_construction",
+          "previous_value": 16770.99,
+          "current_value": 28568.37,
+          "absolute_change": 11797.38,
+          "pct_change": 70.34,
+          "contribution_to_net_change_pct": 14.59,
+          "current_share_pct": 1.0,
+          "status": "continuing"
+        },
+        {
+          "group": "luggage_accessories",
+          "previous_value": 31254.34,
+          "current_value": 20369.82,
+          "absolute_change": -10884.52,
+          "pct_change": -34.83,
+          "contribution_to_net_change_pct": -13.46,
+          "current_share_pct": 0.71,
+          "status": "continuing"
+        },
+        {
+          "group": "home_appliances",
+          "previous_value": 17255.38,
+          "current_value": 27190.29,
+          "absolute_change": 9934.91,
+          "pct_change": 57.58,
+          "contribution_to_net_change_pct": 12.29,
+          "current_share_pct": 0.95,
+          "status": "continuing"
+        },
+        {
+          "group": "books_general_interest",
+          "previous_value": 5804.73,
+          "current_value": 15659.93,
+          "absolute_change": 9855.2,
+          "pct_change": 169.78,
+          "contribution_to_net_change_pct": 12.19,
+          "current_share_pct": 0.55,
+          "status": "continuing"
+        },
+        {
+          "group": "garden_tools",
+          "previous_value": 81488.22,
+          "current_value": 90919.53,
+          "absolute_change": 9431.31,
+          "pct_change": 11.57,
+          "contribution_to_net_change_pct": 11.66,
+          "current_share_pct": 3.18,
+          "status": "continuing"
+        },
+        {
+          "group": "bed_bath_table",
+          "previous_value": 206325.06,
+          "current_value": 215625.5,
+          "absolute_change": 9300.44,
+          "pct_change": 4.51,
+          "contribution_to_net_change_pct": 11.5,
+          "current_share_pct": 7.54,
+          "status": "continuing"
+        },
+        {
+          "group": "perfumery",
+          "previous_value": 61142.84,
+          "current_value": 69883.87,
+          "absolute_change": 8741.03,
+          "pct_change": 14.3,
+          "contribution_to_net_change_pct": 10.81,
+          "current_share_pct": 2.44,
+          "status": "continuing"
+        },
+        {
+          "group": "construction_tools_lights",
+          "previous_value": 6540.49,
+          "current_value": 15023.89,
+          "absolute_change": 8483.4,
+          "pct_change": 129.71,
+          "contribution_to_net_change_pct": 10.49,
+          "current_share_pct": 0.53,
+          "status": "continuing"
+        },
+        {
+          "group": "agro_industry_and_commerce",
+          "previous_value": 19277.24,
+          "current_value": 11296.25,
+          "absolute_change": -7980.99,
+          "pct_change": -41.4,
+          "contribution_to_net_change_pct": -9.87,
+          "current_share_pct": 0.4,
+          "status": "continuing"
+        },
+        {
+          "group": "furniture_decor",
+          "previous_value": 146328.74,
+          "current_value": 153244.21,
+          "absolute_change": 6915.47,
+          "pct_change": 4.73,
+          "contribution_to_net_change_pct": 8.55,
+          "current_share_pct": 5.36,
+          "status": "continuing"
+        },
+        {
+          "group": "telephony",
+          "previous_value": 54790.09,
+          "current_value": 61021.92,
+          "absolute_change": 6231.83,
+          "pct_change": 11.37,
+          "contribution_to_net_change_pct": 7.71,
+          "current_share_pct": 2.13,
+          "status": "continuing"
+        },
+        {
+          "group": "signaling_and_security",
+          "previous_value": 2686.48,
+          "current_value": 8768.98,
+          "absolute_change": 6082.5,
+          "pct_change": 226.41,
+          "contribution_to_net_change_pct": 7.52,
+          "current_share_pct": 0.31,
+          "status": "continuing"
+        },
+        {
+          "group": "audio",
+          "previous_value": 17255.46,
+          "current_value": 11573.44,
+          "absolute_change": -5682.02,
+          "pct_change": -32.93,
+          "contribution_to_net_change_pct": -7.03,
+          "current_share_pct": 0.4,
+          "status": "continuing"
+        },
+        {
+          "group": "electronics",
+          "previous_value": 43332.08,
+          "current_value": 37676.29,
+          "absolute_change": -5655.79,
+          "pct_change": -13.05,
+          "contribution_to_net_change_pct": -6.99,
+          "current_share_pct": 1.32,
+          "status": "continuing"
+        },
+        {
+          "group": "costruction_tools_garden",
+          "previous_value": 7963.46,
+          "current_value": 3199.51,
+          "absolute_change": -4763.95,
+          "pct_change": -59.82,
+          "contribution_to_net_change_pct": -5.89,
+          "current_share_pct": 0.11,
+          "status": "continuing"
+        },
+        {
+          "group": "fixed_telephony",
+          "previous_value": 10513.36,
+          "current_value": 5948.36,
+          "absolute_change": -4565.0,
+          "pct_change": -43.42,
+          "contribution_to_net_change_pct": -5.65,
+          "current_share_pct": 0.21,
+          "status": "continuing"
+        },
+        {
+          "group": "drinks",
+          "previous_value": 5237.75,
+          "current_value": 9374.49,
+          "absolute_change": 4136.74,
+          "pct_change": 78.98,
+          "contribution_to_net_change_pct": 5.12,
+          "current_share_pct": 0.33,
+          "status": "continuing"
+        },
+        {
+          "group": "small_appliances",
+          "previous_value": 34956.07,
+          "current_value": 38855.1,
+          "absolute_change": 3899.03,
+          "pct_change": 11.15,
+          "contribution_to_net_change_pct": 4.82,
+          "current_share_pct": 1.36,
+          "status": "continuing"
+        },
+        {
+          "group": "kitchen_dining_laundry_garden_furniture",
+          "previous_value": 12431.32,
+          "current_value": 9142.99,
+          "absolute_change": -3288.33,
+          "pct_change": -26.45,
+          "contribution_to_net_change_pct": -4.07,
+          "current_share_pct": 0.32,
+          "status": "continuing"
+        },
+        {
+          "group": "art",
+          "previous_value": 4253.98,
+          "current_value": 7332.28,
+          "absolute_change": 3078.3,
+          "pct_change": 72.36,
+          "contribution_to_net_change_pct": 3.81,
+          "current_share_pct": 0.26,
+          "status": "continuing"
+        },
+        {
+          "group": "christmas_supplies",
+          "previous_value": 3766.1,
+          "current_value": 1105.87,
+          "absolute_change": -2660.23,
+          "pct_change": -70.64,
+          "contribution_to_net_change_pct": -3.29,
+          "current_share_pct": 0.04,
+          "status": "continuing"
+        },
+        {
+          "group": "books_technical",
+          "previous_value": 3501.23,
+          "current_value": 5975.01,
+          "absolute_change": 2473.78,
+          "pct_change": 70.65,
+          "contribution_to_net_change_pct": 3.06,
+          "current_share_pct": 0.21,
+          "status": "continuing"
+        },
+        {
+          "group": "market_place",
+          "previous_value": 4288.38,
+          "current_value": 2141.14,
+          "absolute_change": -2147.24,
+          "pct_change": -50.07,
+          "contribution_to_net_change_pct": -2.66,
+          "current_share_pct": 0.07,
+          "status": "continuing"
+        },
+        {
+          "group": "cine_photo",
+          "previous_value": 1139.76,
+          "current_value": 3234.88,
+          "absolute_change": 2095.12,
+          "pct_change": 183.82,
+          "contribution_to_net_change_pct": 2.59,
+          "current_share_pct": 0.11,
+          "status": "continuing"
+        },
+        {
+          "group": "portateis_cozinha_e_preparadores_de_alimentos",
+          "previous_value": 0.0,
+          "current_value": 1958.0,
+          "absolute_change": 1958.0,
+          "pct_change": null,
+          "contribution_to_net_change_pct": 2.42,
+          "current_share_pct": 0.07,
+          "status": "new_group"
+        },
+        {
+          "group": "music",
+          "previous_value": 593.91,
+          "current_value": 2534.94,
+          "absolute_change": 1941.03,
+          "pct_change": 326.82,
+          "contribution_to_net_change_pct": 2.4,
+          "current_share_pct": 0.09,
+          "status": "continuing"
+        },
+        {
+          "group": "furniture_mattress_and_upholstery",
+          "previous_value": 1689.9,
+          "current_value": 0.0,
+          "absolute_change": -1689.9,
+          "pct_change": -100.0,
+          "contribution_to_net_change_pct": -2.09,
+          "current_share_pct": 0.0,
+          "status": "disappeared_group"
+        },
+        {
+          "group": "food_drink",
+          "previous_value": 3751.04,
+          "current_value": 2138.36,
+          "absolute_change": -1612.68,
+          "pct_change": -42.99,
+          "contribution_to_net_change_pct": -1.99,
+          "current_share_pct": 0.07,
+          "status": "continuing"
+        },
+        {
+          "group": "home_confort",
+          "previous_value": 8555.3,
+          "current_value": 7102.49,
+          "absolute_change": -1452.81,
+          "pct_change": -16.98,
+          "contribution_to_net_change_pct": -1.8,
+          "current_share_pct": 0.25,
+          "status": "continuing"
+        },
+        {
+          "group": "furniture_bedroom",
+          "previous_value": 3081.4,
+          "current_value": 4515.87,
+          "absolute_change": 1434.47,
+          "pct_change": 46.55,
+          "contribution_to_net_change_pct": 1.77,
+          "current_share_pct": 0.16,
+          "status": "continuing"
+        },
+        {
+          "group": "fashion_shoes",
+          "previous_value": 2953.2,
+          "current_value": 4251.98,
+          "absolute_change": 1298.78,
+          "pct_change": 43.98,
+          "contribution_to_net_change_pct": 1.61,
+          "current_share_pct": 0.15,
+          "status": "continuing"
+        },
+        {
+          "group": "furniture_living_room",
+          "previous_value": 10232.75,
+          "current_value": 11396.43,
+          "absolute_change": 1163.68,
+          "pct_change": 11.37,
+          "contribution_to_net_change_pct": 1.44,
+          "current_share_pct": 0.4,
+          "status": "continuing"
+        },
+        {
+          "group": "air_conditioning",
+          "previous_value": 9969.21,
+          "current_value": 8880.89,
+          "absolute_change": -1088.32,
+          "pct_change": -10.92,
+          "contribution_to_net_change_pct": -1.35,
+          "current_share_pct": 0.31,
+          "status": "continuing"
+        },
+        {
+          "group": "tablets_printing_image",
+          "previous_value": 1116.06,
+          "current_value": 151.9,
+          "absolute_change": -964.16,
+          "pct_change": -86.39,
+          "contribution_to_net_change_pct": -1.19,
+          "current_share_pct": 0.01,
+          "status": "continuing"
+        },
+        {
+          "group": "industry_commerce_and_business",
+          "previous_value": 11320.04,
+          "current_value": 12191.5,
+          "absolute_change": 871.46,
+          "pct_change": 7.7,
+          "contribution_to_net_change_pct": 1.08,
+          "current_share_pct": 0.43,
+          "status": "continuing"
+        },
+        {
+          "group": "party_supplies",
+          "previous_value": 1049.7,
+          "current_value": 229.3,
+          "absolute_change": -820.4,
+          "pct_change": -78.16,
+          "contribution_to_net_change_pct": -1.01,
+          "current_share_pct": 0.01,
+          "status": "continuing"
+        },
+        {
+          "group": "construction_tools_safety",
+          "previous_value": 13569.51,
+          "current_value": 12751.14,
+          "absolute_change": -818.37,
+          "pct_change": -6.03,
+          "contribution_to_net_change_pct": -1.01,
+          "current_share_pct": 0.45,
+          "status": "continuing"
+        },
+        {
+          "group": "dvds_blu_ray",
+          "previous_value": 124.5,
+          "current_value": 915.32,
+          "absolute_change": 790.82,
+          "pct_change": 635.2,
+          "contribution_to_net_change_pct": 0.98,
+          "current_share_pct": 0.03,
+          "status": "continuing"
+        },
+        {
+          "group": "fashion_underwear_beach",
+          "previous_value": 1443.2,
+          "current_value": 696.1,
+          "absolute_change": -747.1,
+          "pct_change": -51.77,
+          "contribution_to_net_change_pct": -0.92,
+          "current_share_pct": 0.02,
+          "status": "continuing"
+        },
+        {
+          "group": "costruction_tools_tools",
+          "previous_value": 2781.8,
+          "current_value": 2277.89,
+          "absolute_change": -503.91,
+          "pct_change": -18.11,
+          "contribution_to_net_change_pct": -0.62,
+          "current_share_pct": 0.08,
+          "status": "continuing"
+        },
+        {
+          "group": "fashion_bags_accessories",
+          "previous_value": 27979.93,
+          "current_value": 28419.96,
+          "absolute_change": 440.03,
+          "pct_change": 1.57,
+          "contribution_to_net_change_pct": 0.54,
+          "current_share_pct": 0.99,
+          "status": "continuing"
+        },
+        {
+          "group": "flowers",
+          "previous_value": 508.75,
+          "current_value": 282.8,
+          "absolute_change": -225.95,
+          "pct_change": -44.41,
+          "contribution_to_net_change_pct": -0.28,
+          "current_share_pct": 0.01,
+          "status": "continuing"
+        },
+        {
+          "group": "la_cuisine",
+          "previous_value": 501.0,
+          "current_value": 280.0,
+          "absolute_change": -221.0,
+          "pct_change": -44.11,
+          "contribution_to_net_change_pct": -0.27,
+          "current_share_pct": 0.01,
+          "status": "continuing"
+        },
+        {
+          "group": "food",
+          "previous_value": 4361.73,
+          "current_value": 4579.54,
+          "absolute_change": 217.81,
+          "pct_change": 4.99,
+          "contribution_to_net_change_pct": 0.27,
+          "current_share_pct": 0.16,
+          "status": "continuing"
+        },
+        {
+          "group": "diapers_and_hygiene",
+          "previous_value": 388.0,
+          "current_value": 587.0,
+          "absolute_change": 199.0,
+          "pct_change": 51.29,
+          "contribution_to_net_change_pct": 0.25,
+          "current_share_pct": 0.02,
+          "status": "continuing"
+        },
+        {
+          "group": "fashion_male_clothing",
+          "previous_value": 938.69,
+          "current_value": 772.79,
+          "absolute_change": -165.9,
+          "pct_change": -17.67,
+          "contribution_to_net_change_pct": -0.21,
+          "current_share_pct": 0.03,
+          "status": "continuing"
+        },
+        {
+          "group": "fashio_female_clothing",
+          "previous_value": 311.74,
+          "current_value": 174.95,
+          "absolute_change": -136.79,
+          "pct_change": -43.88,
+          "contribution_to_net_change_pct": -0.17,
+          "current_share_pct": 0.01,
+          "status": "continuing"
+        },
+        {
+          "group": "pc_gamer",
+          "previous_value": 129.99,
+          "current_value": 0.0,
+          "absolute_change": -129.99,
+          "pct_change": -100.0,
+          "contribution_to_net_change_pct": -0.16,
+          "current_share_pct": 0.0,
+          "status": "disappeared_group"
+        },
+        {
+          "group": "fashion_sport",
+          "previous_value": 209.7,
+          "current_value": 89.9,
+          "absolute_change": -119.8,
+          "pct_change": -57.13,
+          "contribution_to_net_change_pct": -0.15,
+          "current_share_pct": 0.0,
+          "status": "continuing"
+        },
+        {
+          "group": "arts_and_craftmanship",
+          "previous_value": 0.0,
+          "current_value": 105.79,
+          "absolute_change": 105.79,
+          "pct_change": null,
+          "contribution_to_net_change_pct": 0.13,
+          "current_share_pct": 0.0,
+          "status": "new_group"
+        },
+        {
+          "group": "cds_dvds_musicals",
+          "previous_value": 0.0,
+          "current_value": 65.0,
+          "absolute_change": 65.0,
+          "pct_change": null,
+          "contribution_to_net_change_pct": 0.08,
+          "current_share_pct": 0.0,
+          "status": "new_group"
+        },
+        {
+          "group": "home_comfort_2",
+          "previous_value": 73.69,
+          "current_value": 38.7,
+          "absolute_change": -34.99,
+          "pct_change": -47.48,
+          "contribution_to_net_change_pct": -0.04,
+          "current_share_pct": 0.0,
+          "status": "continuing"
+        },
+        {
+          "group": "books_imported",
+          "previous_value": 1167.0,
+          "current_value": 1197.08,
+          "absolute_change": 30.08,
+          "pct_change": 2.58,
+          "contribution_to_net_change_pct": 0.04,
+          "current_share_pct": 0.04,
+          "status": "continuing"
+        },
+        {
+          "group": "fashion_childrens_clothes",
+          "previous_value": 79.98,
+          "current_value": 89.99,
+          "absolute_change": 10.01,
+          "pct_change": 12.52,
+          "contribution_to_net_change_pct": 0.01,
+          "current_share_pct": 0.0,
+          "status": "continuing"
+        }
+      ],
+      "missing_or_unattributed_count": 2
+    }
+  }
+}

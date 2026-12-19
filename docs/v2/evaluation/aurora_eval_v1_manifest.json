@@ -1,0 +1,10 @@
+{
+  "benchmark_name": "AURORA Olist Internal Analytics Evaluation v1.0",
+  "generated_at_utc": "2026-12-17T04:50:31.780877+00:00",
+  "dataset_version": "1.0.0",
+  "catalog_version": "2.0.0",
+  "dev_count": 20,
+  "held_out_count": 60,
+  "dev_sha256": "456afd968b1252afb319f739aa394506b9d057831aa3bece306cdc65ba4966e0",
+  "held_out_sha256": "f5a854689dcf134557ada405018972e4c236ce3b18ef3f20d3a124d87af30a3a"
+}
